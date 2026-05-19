@@ -1,0 +1,211 @@
+package services
+
+import (
+	"context"
+	"errors"
+	"taskmanager/db/sqlc"
+	"taskmanager/models"
+	"taskmanager/utils"
+	"time"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgtype"
+)
+
+// func NewService(queries *sqlc.Queries) *models.Querysqlc {
+// 	return &models.Querysqlc{
+// 		QuerySqlc: queries,
+// 	}
+// }
+
+func IsValidEmail(user *models.User) error {
+	res := utils.ValidateEmail(user.Email)
+	if !res {
+		return errors.New("invalid email format")
+	}
+	return nil
+}
+
+func UserExits(user *models.User, q *sqlc.Queries, ctx context.Context) (bool, error) {
+
+	_, err := q.GetUserByEmailAndPhone(ctx, sqlc.GetUserByEmailAndPhoneParams{
+		Email:       user.Email,
+		PhoneNumber: user.PhoneNumber,
+	})
+	if err != nil {
+		//no rows found
+		if errors.Is(err, pgx.ErrNoRows) {
+			return false, nil
+		}
+		//db conncection failure or db failure
+		return false, err
+	}
+	return true, nil
+}
+
+func InsertUser(ctx context.Context, q *sqlc.Queries, user *models.User) (sqlc.User, error) {
+
+	//change date type into pgtype.Date to use in the func CreateUser
+	t, err := time.Parse("2006-01-02", user.DateOfBirth)
+	if err != nil {
+		return sqlc.User{}, err
+	}
+	dateOfBirth := pgtype.Date{
+		Time:  t,
+		Valid: true,
+	}
+
+	//change password of string to hash
+	hashPassword, err := utils.HashPasswordGenerate(user.Password)
+
+	role := 2
+	if user.Role == "admin" {
+		role = 1
+	}
+
+	dbUser, err := q.CreateUser(ctx, sqlc.CreateUserParams{
+		RoleID:       int16(role),
+		Name:         user.Name,
+		Email:        user.Email,
+		PasswordHash: hashPassword,
+		PhoneNumber:  user.PhoneNumber,
+		DateOfBirth:  dateOfBirth,
+	})
+	if err != nil {
+		return sqlc.User{}, err
+	}
+	return dbUser, nil
+}
+
+func CheckPasswordInDb(ctx context.Context, q *sqlc.Queries, login *models.Login) (bool, error) {
+
+	dbPassword, err := q.GetPasswordByEmail(ctx, login.Email)
+	if err != nil {
+		return false, err
+	}
+
+	exists := utils.CheckPassword(dbPassword, login.Password)
+
+	if exists != nil {
+		return false, exists
+	}
+
+	return true, nil
+}
+
+func GetJwtToken(ctx context.Context, user sqlc.GetUserDataByEmailRow) (string, error) {
+
+	jwtToken, err := utils.GenerateJwtToken(user.UserID, user.RoleName, user.Email)
+	if err != nil {
+		return "", err
+	}
+
+	return jwtToken, nil
+
+}
+
+func GetUserDetails(ctx context.Context, q *sqlc.Queries, login *models.Login) (sqlc.GetUserDataByEmailRow, error) {
+	UserDetails, err := q.GetUserDataByEmail(ctx, login.Email)
+	if err != nil {
+		return sqlc.GetUserDataByEmailRow{}, err
+	}
+
+	return UserDetails, nil
+}
+
+func InsertTask(ctx context.Context, q sqlc.Queries, tasks *models.Tasks, Id interface{}, role interface{}) (sqlc.Task, error) {
+
+	userId := int16(Id.(float64))
+	userRole := role.(string)
+
+	var dbTask sqlc.Task
+	var errors error
+
+	if userRole == "admin" {
+		dbTask, errors = q.CreateTask(ctx, sqlc.CreateTaskParams{
+			UserID:      userId,
+			Title:       tasks.Title,
+			Description: utils.PgtypeText(tasks.Description),
+			Status:      utils.PgtypeText(tasks.Status),
+			Priority:    utils.PgtypeText(tasks.Priority),
+			DueDate:     utils.PgtypeTimestamp(tasks.DueDate),
+		})
+
+		if errors != nil {
+			return sqlc.Task{}, errors
+		}
+
+	}
+	return dbTask, nil
+}
+
+func UpdateTask(ctx context.Context, UpdateTask *models.Tasks, q *sqlc.Queries, role interface{}, taskId string) (sqlc.Task, error) {
+	var dbTask sqlc.Task
+	var err error
+
+	userRole := role.(string)
+	TaskId, _ := utils.StringToInt16(taskId)
+
+	dbTaskFetched, error := FetchTask(ctx, q, taskId)
+	if error != nil {
+		return sqlc.Task{}, error
+	}
+
+	if userRole == "user" {
+		dbTask, err = q.UpdateTask(ctx, sqlc.UpdateTaskParams{
+			TaskID:      TaskId,
+			Title:       dbTaskFetched.Title,
+			Description: dbTaskFetched.Description,
+			Status:      utils.PgtypeText(UpdateTask.Status),
+			Priority:    utils.PgtypeText(UpdateTask.Priority),
+			DueDate:     dbTaskFetched.DueDate,
+		})
+		if err != nil {
+			return sqlc.Task{}, err
+		}
+
+	}
+
+	if userRole == "admin" {
+		dbTask, err = q.UpdateTask(ctx, sqlc.UpdateTaskParams{
+			TaskID:      TaskId,
+			Title:       UpdateTask.Title,
+			Description: utils.PgtypeText(UpdateTask.Description),
+			Status:      utils.PgtypeText(UpdateTask.Status),
+			Priority:    utils.PgtypeText(UpdateTask.Priority),
+			DueDate:     utils.PgtypeTimestamp(UpdateTask.DueDate),
+		})
+		if err != nil {
+			return sqlc.Task{}, err
+		}
+
+	}
+
+	return dbTask, nil
+}
+
+func DeleteTask(ctx context.Context, q *sqlc.Queries, taskId string) (sqlc.Task, error) {
+	id, err := utils.StringToInt16(taskId)
+	if err != nil {
+		return sqlc.Task{}, err
+	}
+	dbTask, err := q.DeleteTask(ctx, id)
+
+	if err != nil {
+		return sqlc.Task{}, err
+	}
+
+	return dbTask, nil
+}
+
+func FetchTask(ctx context.Context, q *sqlc.Queries, id string) (sqlc.Task, error) {
+	taskid, err := utils.StringToInt16(id)
+	if err != nil {
+		return sqlc.Task{}, err
+	}
+	dbTask, error := q.GetTaskByID(ctx, taskid)
+	if error != nil {
+		return sqlc.Task{}, error
+	}
+	return dbTask, nil
+}
