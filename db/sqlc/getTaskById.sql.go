@@ -10,7 +10,7 @@ import (
 )
 
 const getTaskByID = `-- name: GetTaskByID :one
-SELECT task_id, user_id, title, description, status, priority, due_date, created_at, updated_at, deleted_at
+SELECT task_id, title, description, status, priority, due_date, created_at, updated_at, deleted_at, created_by, assigned_to
 FROM tasks
 WHERE task_id = $1 AND deleted_at IS NULL
 `
@@ -20,7 +20,6 @@ func (q *Queries) GetTaskByID(ctx context.Context, taskID int16) (Task, error) {
 	var i Task
 	err := row.Scan(
 		&i.TaskID,
-		&i.UserID,
 		&i.Title,
 		&i.Description,
 		&i.Status,
@@ -29,6 +28,8 @@ func (q *Queries) GetTaskByID(ctx context.Context, taskID int16) (Task, error) {
 		&i.CreatedAt,
 		&i.UpdatedAt,
 		&i.DeletedAt,
+		&i.CreatedBy,
+		&i.AssignedTo,
 	)
 	return i, err
 }

@@ -117,18 +117,23 @@ func InsertTask(ctx context.Context, q sqlc.Queries, tasks *models.Tasks, Id int
 
 	userId := int16(Id.(float64))
 	userRole := role.(string)
+	assignedTo, IdErr := utils.StringToInt16(tasks.AssignedTo)
 
+	if IdErr != nil {
+		return sqlc.Task{}, IdErr
+	}
 	var dbTask sqlc.Task
 	var errors error
 
 	if userRole == "admin" {
 		dbTask, errors = q.CreateTask(ctx, sqlc.CreateTaskParams{
-			UserID:      userId,
+			CreatedBy:   userId,
 			Title:       tasks.Title,
 			Description: utils.PgtypeText(tasks.Description),
 			Status:      utils.PgtypeText(tasks.Status),
 			Priority:    utils.PgtypeText(tasks.Priority),
 			DueDate:     utils.PgtypeTimestamp(tasks.DueDate),
+			AssignedTo:  assignedTo,
 		})
 
 		if errors != nil {
@@ -144,7 +149,10 @@ func UpdateTask(ctx context.Context, UpdateTask *models.Tasks, q *sqlc.Queries, 
 	var err error
 
 	userRole := role.(string)
-	TaskId, _ := utils.StringToInt16(taskId)
+	TaskId, idErr := utils.StringToInt16(taskId)
+	if idErr != nil {
+		return sqlc.Task{}, idErr
+	}
 
 	dbTaskFetched, error := FetchTask(ctx, q, taskId)
 	if error != nil {
@@ -185,9 +193,9 @@ func UpdateTask(ctx context.Context, UpdateTask *models.Tasks, q *sqlc.Queries, 
 }
 
 func DeleteTask(ctx context.Context, q *sqlc.Queries, taskId string) (sqlc.Task, error) {
-	id, err := utils.StringToInt16(taskId)
-	if err != nil {
-		return sqlc.Task{}, err
+	id, IdErr := utils.StringToInt16(taskId)
+	if IdErr != nil {
+		return sqlc.Task{}, IdErr
 	}
 	dbTask, err := q.DeleteTask(ctx, id)
 
@@ -199,9 +207,9 @@ func DeleteTask(ctx context.Context, q *sqlc.Queries, taskId string) (sqlc.Task,
 }
 
 func FetchTask(ctx context.Context, q *sqlc.Queries, id string) (sqlc.Task, error) {
-	taskid, err := utils.StringToInt16(id)
-	if err != nil {
-		return sqlc.Task{}, err
+	taskid, IdErr := utils.StringToInt16(id)
+	if IdErr != nil {
+		return sqlc.Task{}, IdErr
 	}
 	dbTask, error := q.GetTaskByID(ctx, taskid)
 	if error != nil {

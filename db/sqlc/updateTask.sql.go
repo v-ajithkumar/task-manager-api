@@ -21,7 +21,7 @@ SET
     due_date = $6,
     updated_at = NOW()
 WHERE task_id = $1 AND deleted_at IS NULL
-RETURNING task_id, user_id, title, description, status, priority, due_date, created_at, updated_at, deleted_at
+RETURNING task_id, title, description, status, priority, due_date, created_at, updated_at, deleted_at, created_by, assigned_to
 `
 
 type UpdateTaskParams struct {
@@ -45,7 +45,6 @@ func (q *Queries) UpdateTask(ctx context.Context, arg UpdateTaskParams) (Task, e
 	var i Task
 	err := row.Scan(
 		&i.TaskID,
-		&i.UserID,
 		&i.Title,
 		&i.Description,
 		&i.Status,
@@ -54,6 +53,8 @@ func (q *Queries) UpdateTask(ctx context.Context, arg UpdateTaskParams) (Task, e
 		&i.CreatedAt,
 		&i.UpdatedAt,
 		&i.DeletedAt,
+		&i.CreatedBy,
+		&i.AssignedTo,
 	)
 	return i, err
 }

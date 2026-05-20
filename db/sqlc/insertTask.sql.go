@@ -12,33 +12,34 @@ import (
 )
 
 const createTask = `-- name: CreateTask :one
-insert into tasks(user_id,title,description,status,priority,due_date)
-values($1,$2,$3,$4,$5,$6)
-RETURNING task_id, user_id, title, description, status, priority, due_date, created_at, updated_at, deleted_at
+insert into tasks(title,description,status,priority,due_date,created_by,assigned_to)
+values($1,$2,$3,$4,$5,$6,$7)
+RETURNING task_id, title, description, status, priority, due_date, created_at, updated_at, deleted_at, created_by, assigned_to
 `
 
 type CreateTaskParams struct {
-	UserID      int16            `json:"user_id"`
 	Title       string           `json:"title"`
 	Description pgtype.Text      `json:"description"`
 	Status      pgtype.Text      `json:"status"`
 	Priority    pgtype.Text      `json:"priority"`
 	DueDate     pgtype.Timestamp `json:"due_date"`
+	CreatedBy   int16            `json:"created_by"`
+	AssignedTo  int16            `json:"assigned_to"`
 }
 
 func (q *Queries) CreateTask(ctx context.Context, arg CreateTaskParams) (Task, error) {
 	row := q.db.QueryRow(ctx, createTask,
-		arg.UserID,
 		arg.Title,
 		arg.Description,
 		arg.Status,
 		arg.Priority,
 		arg.DueDate,
+		arg.CreatedBy,
+		arg.AssignedTo,
 	)
 	var i Task
 	err := row.Scan(
 		&i.TaskID,
-		&i.UserID,
 		&i.Title,
 		&i.Description,
 		&i.Status,
@@ -47,6 +48,8 @@ func (q *Queries) CreateTask(ctx context.Context, arg CreateTaskParams) (Task, e
 		&i.CreatedAt,
 		&i.UpdatedAt,
 		&i.DeletedAt,
+		&i.CreatedBy,
+		&i.AssignedTo,
 	)
 	return i, err
 }

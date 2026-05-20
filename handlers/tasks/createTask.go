@@ -25,6 +25,7 @@ func CreateTask(ctx *gin.Context) {
 	userID, _ := ctx.Get("user_id")
 	role, _ := ctx.Get("role")
 	userRole := role.(string)
+	
 	//if user creates tasks
 	if userRole == "user" {
 		response := models.ErrorResponse{
@@ -54,7 +55,6 @@ func CreateTask(ctx *gin.Context) {
 		Message: "task created successfully",
 		Data: gin.H{
 			"taskId":      dbTask.TaskID,
-			"userId":      dbTask.UserID,
 			"title":       dbTask.Title,
 			"description": dbTask.Description,
 			"status":      dbTask.Status,

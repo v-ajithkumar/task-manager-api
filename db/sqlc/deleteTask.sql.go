@@ -13,7 +13,7 @@ const deleteTask = `-- name: DeleteTask :one
 UPDATE tasks
 SET deleted_at = NOW()
 WHERE task_id = $1 AND deleted_at IS NULL
-RETURNING task_id, user_id, title, description, status, priority, due_date, created_at, updated_at, deleted_at
+RETURNING task_id, title, description, status, priority, due_date, created_at, updated_at, deleted_at, created_by, assigned_to
 `
 
 func (q *Queries) DeleteTask(ctx context.Context, taskID int16) (Task, error) {
@@ -21,7 +21,6 @@ func (q *Queries) DeleteTask(ctx context.Context, taskID int16) (Task, error) {
 	var i Task
 	err := row.Scan(
 		&i.TaskID,
-		&i.UserID,
 		&i.Title,
 		&i.Description,
 		&i.Status,
@@ -30,6 +29,8 @@ func (q *Queries) DeleteTask(ctx context.Context, taskID int16) (Task, error) {
 		&i.CreatedAt,
 		&i.UpdatedAt,
 		&i.DeletedAt,
+		&i.CreatedBy,
+		&i.AssignedTo,
 	)
 	return i, err
 }

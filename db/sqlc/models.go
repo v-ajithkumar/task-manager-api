@@ -15,7 +15,6 @@ type Role struct {
 
 type Task struct {
 	TaskID      int16            `json:"task_id"`
-	UserID      int16            `json:"user_id"`
 	Title       string           `json:"title"`
 	Description pgtype.Text      `json:"description"`
 	Status      pgtype.Text      `json:"status"`
@@ -24,6 +23,8 @@ type Task struct {
 	CreatedAt   pgtype.Timestamp `json:"created_at"`
 	UpdatedAt   pgtype.Timestamp `json:"updated_at"`
 	DeletedAt   pgtype.Timestamp `json:"deleted_at"`
+	CreatedBy   int16            `json:"created_by"`
+	AssignedTo  int16            `json:"assigned_to"`
 }
 
 type User struct {

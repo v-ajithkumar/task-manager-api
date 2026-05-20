@@ -48,13 +48,14 @@ type Login struct {
 	Password string `json:"password" binding:"required"`
 }
 
-// Crete Task
+// Create Task
 type Tasks struct {
 	Title       string `json:"title"`
 	Description string `json:"description"`
 	Status      string `json:"status" binding:"required"`
 	Priority    string `json:"priority" binding:"required"`
-	DueDate     string `json:"dueDate"`
+	DueDate     string `json:"dueDate" binding:"required"`
+	AssignedTo  string  `json:"assignedTo"`  
 }
 
 // Update Task
