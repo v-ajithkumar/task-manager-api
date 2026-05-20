@@ -15,6 +15,6 @@ func Routers() {
 	router.POST("/tasks", middleware.ValidateJWT(), tasksHandlers.CreateTask)
 	router.PUT("/tasks/:id", middleware.ValidateJWT(), tasksHandlers.UpdateTask)
 	router.DELETE("/tasks/:id", middleware.ValidateJWT(), tasksHandlers.DeleteTask)
-	router.GET("/tasks/:id", middleware.ValidateJWT(), tasksHandlers.FetchTask)
+	router.GET("/tasks", middleware.ValidateJWT(), tasksHandlers.FetchTask)
 	router.Run(":8080")
 }

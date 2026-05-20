@@ -217,3 +217,22 @@ func FetchTask(ctx context.Context, q *sqlc.Queries, id string) (sqlc.Task, erro
 	}
 	return dbTask, nil
 }
+
+func FetchTaskAsUser(ctx context.Context, q *sqlc.Queries, userId interface{}) ([]sqlc.GetTasksByAssignedUserRow, error) {
+	id := int16(userId.(float64))
+	dbTasks, err := q.GetTasksByAssignedUser(ctx, id)
+
+	if err != nil {
+		return []sqlc.GetTasksByAssignedUserRow{}, err
+	}
+
+	return dbTasks, nil
+}
+
+func FetchTaskAsAdmin(ctx context.Context, q *sqlc.Queries) ([]sqlc.GetAllTasksRow, error) {
+	dbTask, err := q.GetAllTasks(ctx)
+	if err != nil {
+		return []sqlc.GetAllTasksRow{}, err
+	}
+	return dbTask, nil
+}
