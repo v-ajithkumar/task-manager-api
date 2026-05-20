@@ -218,9 +218,13 @@ func FetchTask(ctx context.Context, q *sqlc.Queries, id string) (sqlc.Task, erro
 	return dbTask, nil
 }
 
-func FetchTaskAsUser(ctx context.Context, q *sqlc.Queries, userId interface{}) ([]sqlc.GetTasksByAssignedUserRow, error) {
+func FetchTaskAsUser(ctx context.Context, q *sqlc.Queries, userId interface{}, limit int32, offset int32) ([]sqlc.GetTasksByAssignedUserRow, error) {
 	id := int16(userId.(float64))
-	dbTasks, err := q.GetTasksByAssignedUser(ctx, id)
+	dbTasks, err := q.GetTasksByAssignedUser(ctx, sqlc.GetTasksByAssignedUserParams{
+		AssignedTo: id,
+		Limit:      limit,
+		Offset:     offset,
+	})
 
 	if err != nil {
 		return []sqlc.GetTasksByAssignedUserRow{}, err
@@ -229,8 +233,12 @@ func FetchTaskAsUser(ctx context.Context, q *sqlc.Queries, userId interface{}) (
 	return dbTasks, nil
 }
 
-func FetchTaskAsAdmin(ctx context.Context, q *sqlc.Queries) ([]sqlc.GetAllTasksRow, error) {
-	dbTask, err := q.GetAllTasks(ctx)
+func FetchTaskAsAdmin(ctx context.Context, q *sqlc.Queries, limit int32, offset int32) ([]sqlc.GetAllTasksRow, error) {
+
+	dbTask, err := q.GetAllTasks(ctx, sqlc.GetAllTasksParams{
+		Limit:  limit,
+		Offset: offset,
+	})
 	if err != nil {
 		return []sqlc.GetAllTasksRow{}, err
 	}

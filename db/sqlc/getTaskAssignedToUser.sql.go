@@ -27,7 +27,15 @@ FROM tasks
 WHERE assigned_to = $1
 AND deleted_at IS NULL
 ORDER BY created_at DESC
+LIMIT $2
+OFFSET $3
 `
+
+type GetTasksByAssignedUserParams struct {
+	AssignedTo int16 `json:"assigned_to"`
+	Limit      int32 `json:"limit"`
+	Offset     int32 `json:"offset"`
+}
 
 type GetTasksByAssignedUserRow struct {
 	TaskID      int16            `json:"task_id"`
@@ -42,8 +50,8 @@ type GetTasksByAssignedUserRow struct {
 	AssignedTo  int16            `json:"assigned_to"`
 }
 
-func (q *Queries) GetTasksByAssignedUser(ctx context.Context, assignedTo int16) ([]GetTasksByAssignedUserRow, error) {
-	rows, err := q.db.Query(ctx, getTasksByAssignedUser, assignedTo)
+func (q *Queries) GetTasksByAssignedUser(ctx context.Context, arg GetTasksByAssignedUserParams) ([]GetTasksByAssignedUserRow, error) {
+	rows, err := q.db.Query(ctx, getTasksByAssignedUser, arg.AssignedTo, arg.Limit, arg.Offset)
 	if err != nil {
 		return nil, err
 	}

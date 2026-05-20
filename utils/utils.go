@@ -94,3 +94,11 @@ func StringToInt16(input string) (int16, error) {
 	}
 	return int16(num), err
 }
+
+func StringToInt32(input string) (int32, error) {
+	num, err := strconv.ParseInt(input, 10, 32)
+	if err != nil {
+		return 0, err
+	}
+	return int32(num), err	
+}
