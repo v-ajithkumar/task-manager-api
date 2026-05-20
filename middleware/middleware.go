@@ -23,6 +23,7 @@ func ValidateJWT() gin.HandlerFunc {
 			ctx.Abort()
 			return
 		}
+
 		// checks jwt token is valid or not
 		secretKey := utils.JwtSecret
 		jwtToken = strings.TrimPrefix(jwtToken, "Bearer ")
@@ -55,7 +56,7 @@ func ValidateJWT() gin.HandlerFunc {
 			return 
 		}
 
-		//set key value pair of userid and role to request context
+		//set key value pair of userid and role to current request context
 		ctx.Set("user_id", claims["user_id"])
 		ctx.Set("role", claims["role"])
 		role := claims["role"].(string)
