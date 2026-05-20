@@ -56,11 +56,19 @@ func RegisterUser(ctx *gin.Context) {
 
 	//stores user in db
 	dbUser, err := services.InsertUser(ctx.Request.Context(), conn.Queries, &user)
-	log.Println(dbUser)
+	log.Println(err)
+	if err.Error() == "invalid role" {
+		response := models.ErrorResponse{
+			Code:    400,
+			Message: "invalid role",
+		}
+		ctx.JSON(400, response)
+		return
+	}
 	if err != nil {
 		response := models.ErrorResponse{
 			Code:    500,
-			Message: "internal server eroor",
+			Message: "internal server error",
 		}
 		ctx.JSON(500, response)
 		return

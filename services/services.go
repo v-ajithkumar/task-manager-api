@@ -58,13 +58,20 @@ func InsertUser(ctx context.Context, q *sqlc.Queries, user *models.User) (sqlc.U
 	//change password of string to hash
 	hashPassword, err := utils.HashPasswordGenerate(user.Password)
 
-	role := 2
+	var role int16
+	if user.Role == "user" {
+		role = 2
+	}
 	if user.Role == "admin" {
 		role = 1
 	}
+    
+	if user.Role != "user" && user.Role != "admin" {
+		return sqlc.User{}, errors.New("invalid role")
+	}
 
 	dbUser, err := q.CreateUser(ctx, sqlc.CreateUserParams{
-		RoleID:       int16(role),
+		RoleID:       (role),
 		Name:         user.Name,
 		Email:        user.Email,
 		PasswordHash: hashPassword,
