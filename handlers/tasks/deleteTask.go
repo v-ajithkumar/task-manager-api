@@ -37,13 +37,14 @@ func DeleteTask(ctx *gin.Context) {
 	}
 
 	//check tasks is in db
-	_, error := services.FetchTask(ctx.Request.Context(), conn.Queries, taskId)
-	if error == pgx.ErrNoRows {
-		respose := models.ErrorResponse{
+	_, checkError := services.FetchTask(ctx.Request.Context(), conn.Queries, taskId)
+	if checkError == pgx.ErrNoRows {
+		response := models.ErrorResponse{
 			Code:    404,
 			Message: "task is not exists in the table for operation",
 		}
-		ctx.JSON(404, respose)
+		ctx.JSON(404, response)
+		return
 	}
 
 	//softdelete task in db

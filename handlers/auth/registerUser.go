@@ -1,7 +1,6 @@
 package authHandlers
 
 import (
-	"log"
 	"net/http"
 	"taskmanager/conn"
 	"taskmanager/models"
@@ -13,8 +12,8 @@ import (
 func RegisterUser(ctx *gin.Context) {
 	var user models.User
 	//client side error or binding error
-	err := ctx.ShouldBindJSON(&user)
-	if err != nil {
+	UserErr := ctx.ShouldBindJSON(&user)
+	if UserErr != nil {
 		response := models.ErrorResponse{
 			Code:    400,
 			Message: "invalid request body",
@@ -35,9 +34,8 @@ func RegisterUser(ctx *gin.Context) {
 	}
 
 	//check user is exists
-	userExists, err := services.UserExits(&user, conn.Queries, ctx.Request.Context())
-	if err != nil {
-		log.Println(err)
+	userExists, Existserr := services.UserExits(&user, conn.Queries, ctx.Request.Context())
+	if Existserr != nil {
 		response := models.ErrorResponse{
 			Code:    500,
 			Message: "internal server error",
@@ -55,9 +53,8 @@ func RegisterUser(ctx *gin.Context) {
 	}
 
 	//stores user in db
-	dbUser, err := services.InsertUser(ctx.Request.Context(), conn.Queries, &user)
-	log.Println(err)
-	if err.Error() == "invalid role" {
+	dbUser, UserErr := services.InsertUser(ctx.Request.Context(), conn.Queries, &user)
+	if UserErr.Error() == "invalid role" {
 		response := models.ErrorResponse{
 			Code:    400,
 			Message: "invalid role",
@@ -65,7 +62,7 @@ func RegisterUser(ctx *gin.Context) {
 		ctx.JSON(400, response)
 		return
 	}
-	if err != nil {
+	if UserErr != nil {
 		response := models.ErrorResponse{
 			Code:    500,
 			Message: "internal server error",
