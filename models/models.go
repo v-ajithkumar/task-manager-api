@@ -55,7 +55,7 @@ type Tasks struct {
 	Status      string `json:"status" binding:"required"`
 	Priority    string `json:"priority" binding:"required"`
 	DueDate     string `json:"dueDate" binding:"required"`
-	AssignedTo  string  `json:"assignedTo"`  
+	AssignedTo  string `json:"assignedTo"`
 }
 
 // Update Task

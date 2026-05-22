@@ -10,8 +10,8 @@ import (
 
 func Routers() {
 	router := gin.Default()
-	router.POST("/auth/signup", authHandlers.RegisterUser)
 	router.POST("/auth/login", authHandlers.LoginUser)
+	router.POST("/auth/signup",middleware.ValidateJWT() ,authHandlers.RegisterUser)
 	router.POST("/tasks", middleware.ValidateJWT(), tasksHandlers.CreateTask)
 	router.PUT("/tasks/:id", middleware.ValidateJWT(), tasksHandlers.UpdateTask)
 	router.DELETE("/tasks/:id", middleware.ValidateJWT(), tasksHandlers.DeleteTask)
