@@ -13,8 +13,7 @@ import (
 
 func DeleteTask(ctx *gin.Context) {
 	taskId := ctx.Param("id")
-	role, _ := ctx.Get("role")
-	userRole := role.(string)
+	userRole := ctx.GetString("role")
 
 	//bad request
 	if _, err := utils.StringToInt16(taskId); err != nil {
@@ -35,9 +34,16 @@ func DeleteTask(ctx *gin.Context) {
 		ctx.JSON(403, response)
 		return
 	}
-
+	id, err := utils.StringToInt16(taskId)
+	if err != nil {
+		response := models.ErrorResponse{
+			Code:    400,
+			Message: "invalid taskId",
+		}
+		ctx.JSON(400, response)
+	}
 	//check tasks is in db
-	_, checkError := services.FetchTask(ctx.Request.Context(), conn.Queries, taskId)
+	_, checkError := services.FetchTask(ctx.Request.Context(), conn.Queries, id)
 	if checkError == pgx.ErrNoRows {
 		response := models.ErrorResponse{
 			Code:    404,
@@ -46,9 +52,10 @@ func DeleteTask(ctx *gin.Context) {
 		ctx.JSON(404, response)
 		return
 	}
+	
 
 	//softdelete task in db
-	dbTask, err := services.DeleteTask(ctx.Request.Context(), conn.Queries, taskId)
+	dbTask, err := services.DeleteTask(ctx.Request.Context(), conn.Queries, id)
 	if err != nil {
 		log.Println(err)
 		response := models.ErrorResponse{

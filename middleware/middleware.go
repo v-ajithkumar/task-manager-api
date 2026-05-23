@@ -57,9 +57,11 @@ func ValidateJWT() gin.HandlerFunc {
 		}
 
 		//set key value pair of userid and role to current request context
-		ctx.Set("user_id", claims["user_id"])
-		ctx.Set("role", claims["role"])
-		role := claims["role"].(string)
+		userID := int16(claims["user_id"].(float64))
+		ctx.Set("user_id", userID)
+		ctx.Set("role", claims["role"].(string))
+
+		role := ctx.GetString("role")
 
 		if role != "admin" && role != "user" {
 			response := models.ErrorResponse{

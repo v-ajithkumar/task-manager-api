@@ -35,6 +35,7 @@ type TaskTable struct {
 // RegisterUser request
 type User struct {
 	Role        string `json:"role" binding:"required"`
+	TeamID      string `json:"team_id" binding:"required"`
 	Name        string `json:"name" binding:"required"`
 	Email       string `json:"email" binding:"required"`
 	Password    string `json:"password" binding:"required"`
@@ -54,7 +55,7 @@ type Tasks struct {
 	Description string `json:"description"`
 	Status      string `json:"status" binding:"required"`
 	Priority    string `json:"priority" binding:"required"`
-	DueDate     string `json:"dueDate" binding:"required"`
+	DueDate     string `json:"dueDate"`
 	AssignedTo  string `json:"assignedTo"`
 }
 

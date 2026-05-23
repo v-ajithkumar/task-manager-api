@@ -1,7 +1,6 @@
 package tasksHandlers
 
 import (
-	"log"
 	"net/http"
 	"taskmanager/conn"
 	"taskmanager/models"
@@ -22,10 +21,7 @@ func CreateTask(ctx *gin.Context) {
 		return
 	}
 
-	userID, _ := ctx.Get("user_id")
-	role, _ := ctx.Get("role")
-	userRole := role.(string)
-	
+	userRole := ctx.GetString("role")
 	//if user creates tasks
 	if userRole == "user" {
 		response := models.ErrorResponse{
@@ -34,16 +30,17 @@ func CreateTask(ctx *gin.Context) {
 		}
 		ctx.JSON(403, response)
 		return
-
 	}
 
+	userID := ctx.GetInt16("user_id")
+	// log.Println("user id :",userID)
 	//insert task into db
-	dbTask, err := services.InsertTask(ctx.Request.Context(), *conn.Queries, &tasks, userID, role)
-	log.Println(err)
+	dbTask, err := services.InsertTask(ctx.Request.Context(), *conn.Queries, &tasks, userID, userRole)
+	// log.Println(err)
 	if err != nil {
 		response := models.ErrorResponse{
 			Code:    500,
-			Message: "internal server error",
+			Message: "internal server error1",
 		}
 		ctx.JSON(500, response)
 		return

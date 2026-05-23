@@ -36,7 +36,7 @@ func HashPasswordGenerate(password string) (string, error) {
 }
 
 func CheckPassword(dbPassword string, password string) error {
-	
+
 	return bcrypt.CompareHashAndPassword(
 		[]byte(dbPassword),
 		[]byte(password),
@@ -100,5 +100,17 @@ func StringToInt32(input string) (int32, error) {
 	if err != nil {
 		return 0, err
 	}
-	return int32(num), err	
+	return int32(num), err
+}
+
+func StringtoPgtypeInt2(input string) (pgtype.Int2, error) {
+	num, err := strconv.ParseInt(input, 10, 16)
+	if err != nil {
+		return pgtype.Int2{}, err
+	}
+	res := pgtype.Int2{
+		Int16: int16(num),
+		Valid: true,
+	}
+	return res, err
 }

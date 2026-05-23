@@ -5,6 +5,7 @@ import (
 	"taskmanager/conn"
 	"taskmanager/models"
 	"taskmanager/services"
+	"taskmanager/utils"
 
 	"github.com/gin-gonic/gin"
 	"github.com/jackc/pgx/v5"
@@ -23,24 +24,32 @@ func UpdateTask(ctx *gin.Context) {
 	}
 
 	//update task as user , user can only change status, priority but admin can update all fields
-	role, _ := ctx.Get("role")
-	taskId := ctx.Param("id")
-	userRole := role.(string)
+	userRole := ctx.GetString("role")
+	id := ctx.Param("id")
 
 	//if user sends other fields sends error responses
 	if userRole == "user" {
 		if UpdateTask.Title != "" || UpdateTask.Description != "" {
 			response := models.ErrorResponse{
 				Code:    403,
-				Message: "Users can only update status, dueDate, and priority",
+				Message: "Users can only update status, and priority",
 			}
 			ctx.JSON(403, response)
 			return
 		}
 	}
 
-	dbTask, errors := services.FetchTask(ctx.Request.Context(), conn.Queries, taskId)
-	if errors == pgx.ErrNoRows {
+	taskId, err := utils.StringToInt16(id)
+	if err != nil {
+		response := models.ErrorResponse{
+			Code:    400,
+			Message: "invalid taskId",
+		}
+		ctx.JSON(400, response)
+	}
+
+	dbTask, fetchErr := services.FetchTask(ctx.Request.Context(), conn.Queries, taskId)
+	if fetchErr == pgx.ErrNoRows {
 		response := models.ErrorResponse{
 			Code:    404,
 			Message: "task not exists for update",
@@ -48,7 +57,7 @@ func UpdateTask(ctx *gin.Context) {
 		ctx.JSON(404, response)
 		return
 	}
-	if errors != nil {
+	if fetchErr != nil {
 		response := models.ErrorResponse{
 			Code:    500,
 			Message: "internal server error",
@@ -57,8 +66,8 @@ func UpdateTask(ctx *gin.Context) {
 		return
 	}
 
-	dbTask, err := services.UpdateTask(ctx.Request.Context(), &UpdateTask, conn.Queries, role, taskId)
-	if err != nil {
+	dbTask, UpdateErr := services.UpdateTask(ctx.Request.Context(), &UpdateTask, conn.Queries, userRole, taskId)
+	if UpdateErr != nil {
 		response := models.ErrorResponse{
 			Code:    500,
 			Message: "internal server error",

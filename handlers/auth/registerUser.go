@@ -1,7 +1,6 @@
 package authHandlers
 
 import (
-	"log"
 	"net/http"
 	"taskmanager/conn"
 	"taskmanager/models"
@@ -13,7 +12,7 @@ import (
 func RegisterUser(ctx *gin.Context) {
 	var user models.User
 
-	//admin can only be able to create users
+	// admin can only be able to create users
 	UserRole := ctx.GetString("role")
 	if UserRole == "user" {
 		response := models.ErrorResponse{
@@ -49,7 +48,6 @@ func RegisterUser(ctx *gin.Context) {
 	//check user is exists
 	userExists, Existserr := services.UserExits(&user, conn.Queries, ctx.Request.Context())
 	if Existserr != nil {
-		log.Println(Existserr)
 		response := models.ErrorResponse{
 			Code:    500,
 			Message: "internal server error1",

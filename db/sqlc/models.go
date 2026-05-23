@@ -27,6 +27,12 @@ type Task struct {
 	AssignedTo  int16            `json:"assigned_to"`
 }
 
+type Team struct {
+	TeamID    int16       `json:"team_id"`
+	TeamName  string      `json:"team_name"`
+	TeamPoint pgtype.Int2 `json:"team_point"`
+}
+
 type User struct {
 	UserID       int16            `json:"user_id"`
 	RoleID       int16            `json:"role_id"`
@@ -36,4 +42,5 @@ type User struct {
 	PhoneNumber  string           `json:"phone_number"`
 	DateOfBirth  pgtype.Date      `json:"date_of_birth"`
 	CreatedAt    pgtype.Timestamp `json:"created_at"`
+	TeamID       pgtype.Int2      `json:"team_id"`
 }

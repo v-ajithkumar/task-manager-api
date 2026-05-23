@@ -12,9 +12,9 @@ import (
 )
 
 const createUser = `-- name: CreateUser :one
-INSERT INTO users (role_id ,name, email, password_hash, phone_number, date_of_birth)
-VALUES ($1, $2, $3, $4, $5, $6)
-RETURNING user_id, role_id, name, email, password_hash, phone_number, date_of_birth, created_at
+INSERT INTO users (role_id ,name, email, password_hash, phone_number, date_of_birth,team_id)
+VALUES ($1, $2, $3, $4, $5, $6,$7)
+RETURNING user_id, role_id, name, email, password_hash, phone_number, date_of_birth, created_at, team_id
 `
 
 type CreateUserParams struct {
@@ -24,6 +24,7 @@ type CreateUserParams struct {
 	PasswordHash string      `json:"password_hash"`
 	PhoneNumber  string      `json:"phone_number"`
 	DateOfBirth  pgtype.Date `json:"date_of_birth"`
+	TeamID       pgtype.Int2 `json:"team_id"`
 }
 
 func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (User, error) {
@@ -34,6 +35,7 @@ func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (User, e
 		arg.PasswordHash,
 		arg.PhoneNumber,
 		arg.DateOfBirth,
+		arg.TeamID,
 	)
 	var i User
 	err := row.Scan(
@@ -45,6 +47,7 @@ func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (User, e
 		&i.PhoneNumber,
 		&i.DateOfBirth,
 		&i.CreatedAt,
+		&i.TeamID,
 	)
 	return i, err
 }
