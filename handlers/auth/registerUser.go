@@ -50,7 +50,7 @@ func RegisterUser(ctx *gin.Context) {
 	if Existserr != nil {
 		response := models.ErrorResponse{
 			Code:    500,
-			Message: "internal server error1",
+			Message: "internal server error",
 		}
 		ctx.JSON(500, response)
 		return
@@ -78,7 +78,7 @@ func RegisterUser(ctx *gin.Context) {
 		}
 		response := models.ErrorResponse{
 			Code:    500,
-			Message: "internal server error2",
+			Message: "internal server error",
 		}
 		ctx.JSON(500, response)
 		return
@@ -86,7 +86,7 @@ func RegisterUser(ctx *gin.Context) {
 
 	response := models.SucessResponse{
 		Code:    201,
-		Message: "user succesfully created......",
+		Message: "user succesfully created",
 		Data: gin.H{
 			"user": dbUser,
 		},

@@ -23,7 +23,7 @@ func UpdateTask(ctx *gin.Context) {
 		return
 	}
 
-	//update task as user , user can only change status, priority but admin can update all fields
+	//update task as user , user can only update status, priority but admin can update all fields
 	userRole := ctx.GetString("role")
 	id := ctx.Param("id")
 
@@ -48,7 +48,7 @@ func UpdateTask(ctx *gin.Context) {
 		ctx.JSON(400, response)
 		return
 	}
-
+	//check tasks is exits in the DB for update 
 	dbTask, fetchErr := services.FetchTask(ctx.Request.Context(), conn.Queries, taskId)
 
 	if fetchErr == pgx.ErrNoRows {
@@ -62,11 +62,12 @@ func UpdateTask(ctx *gin.Context) {
 	if fetchErr != nil {
 		response := models.ErrorResponse{
 			Code:    500,
-			Message: "internal server error1",
+			Message: "internal server error",
 		}
 		ctx.JSON(500, response)
 		return
 	}
+	
 	userId := ctx.GetInt16("user_id")
 	dbTask, UpdateErr := services.UpdateTask(ctx.Request.Context(), &UpdateTask, conn.Queries, userRole, taskId, conn.Pool, userId)
 
@@ -74,14 +75,14 @@ func UpdateTask(ctx *gin.Context) {
 		if UpdateErr.Error() == "users are only allowed to update only their task" {
 			response := models.ErrorResponse{
 				Code:    403,
-				Message: "Users allowed only Update their tasks",
+				Message: UpdateErr.Error(),
 			}
 			ctx.JSON(403, response)
 			return
 		}
 		response := models.ErrorResponse{
 			Code:    500,
-			Message: "internal server error2",
+			Message: "internal server error",
 		}
 		ctx.JSON(500, response)
 		return

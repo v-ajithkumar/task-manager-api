@@ -40,7 +40,7 @@ func CreateTask(ctx *gin.Context) {
 	if err != nil {
 		response := models.ErrorResponse{
 			Code:    500,
-			Message: "internal server error1",
+			Message: "internal server error",
 		}
 		ctx.JSON(500, response)
 		return

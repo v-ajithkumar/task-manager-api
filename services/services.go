@@ -77,7 +77,7 @@ func InsertUser(ctx context.Context, q *sqlc.Queries, user *models.User) (sqlc.U
 	}
 
 	dbUser, err := q.CreateUser(ctx, sqlc.CreateUserParams{
-		RoleID:       (role),
+		RoleID:       role,
 		TeamID:       teamId,
 		Name:         user.Name,
 		Email:        user.Email,
@@ -99,7 +99,6 @@ func CheckPasswordInDb(ctx context.Context, q *sqlc.Queries, login *models.Login
 	}
 
 	exists := utils.CheckPassword(dbPassword, login.Password)
-
 	if exists != nil {
 		return false, exists
 	}
@@ -130,10 +129,10 @@ func GetUserDetails(ctx context.Context, q *sqlc.Queries, login *models.Login) (
 func InsertTask(ctx context.Context, q sqlc.Queries, tasks *models.Tasks, userId int16, userRole string) (sqlc.Task, error) {
 
 	assignedTo, IdErr := utils.StringToInt16(tasks.AssignedTo)
-
 	if IdErr != nil {
 		return sqlc.Task{}, IdErr
 	}
+
 	var dbTask sqlc.Task
 	var errors error
 
@@ -162,10 +161,9 @@ func UpdateTask(ctx context.Context, UpdateTask *models.Tasks, q *sqlc.Queries, 
 	if transactionErr != nil {
 		return sqlc.Task{}, transactionErr
 	}
-	
 	defer transaction.Rollback(ctx)
-	qtx := q.WithTx(transaction)
 
+	qtx := q.WithTx(transaction)
 
 	var UpdatedDbTask sqlc.Task
 	var err error
@@ -173,12 +171,6 @@ func UpdateTask(ctx context.Context, UpdateTask *models.Tasks, q *sqlc.Queries, 
 	dbTaskFetched, error := FetchTask(ctx, qtx, taskId)
 	if error != nil {
 		return sqlc.Task{}, error
-	}
-
-	
-	UserDB, UserFectchErr := qtx.GetUserByUserID(ctx, userId)
-	if UserFectchErr != nil {
-		return sqlc.Task{}, UserFectchErr
 	}
 
 	if userRole == "user" {
@@ -197,7 +189,6 @@ func UpdateTask(ctx context.Context, UpdateTask *models.Tasks, q *sqlc.Queries, 
 		} else {
 			return sqlc.Task{}, errors.New("users are only allowed to update only their task")
 		}
-
 	}
 
 	if userRole == "admin" {
@@ -218,6 +209,10 @@ func UpdateTask(ctx context.Context, UpdateTask *models.Tasks, q *sqlc.Queries, 
 		return sqlc.Task{}, err
 	}
 
+	UserDB, UserFectchErr := qtx.GetUserByUserID(ctx, userId)
+	if UserFectchErr != nil {
+		return sqlc.Task{}, UserFectchErr
+	}
 
 	if UpdatedDbTask.Status == utils.PgtypeText("completed") && dbTaskFetched.Status != utils.PgtypeText("completed") {
 
@@ -225,11 +220,9 @@ func UpdateTask(ctx context.Context, UpdateTask *models.Tasks, q *sqlc.Queries, 
 			Points: points,
 			TeamID: (UserDB.TeamID.Int16),
 		})
-
 		if pointsAddErr != nil {
 			return sqlc.Task{}, pointsAddErr
 		}
-
 	}
 
 	commitErr := transaction.Commit(ctx)
@@ -242,16 +235,13 @@ func UpdateTask(ctx context.Context, UpdateTask *models.Tasks, q *sqlc.Queries, 
 func DeleteTask(ctx context.Context, q *sqlc.Queries, taskId int16) (sqlc.Task, error) {
 
 	dbTask, err := q.DeleteTask(ctx, taskId)
-
 	if err != nil {
 		return sqlc.Task{}, err
 	}
-
 	return dbTask, nil
 }
 
 func FetchTask(ctx context.Context, q *sqlc.Queries, taskid int16) (sqlc.Task, error) {
-
 	dbTask, error := q.GetTaskByID(ctx, taskid)
 	if error != nil {
 		return sqlc.Task{}, error
@@ -266,11 +256,9 @@ func FetchTaskAsUser(ctx context.Context, q *sqlc.Queries, userId interface{}, l
 		Limit:      limit,
 		Offset:     offset,
 	})
-
 	if err != nil {
 		return []sqlc.GetTasksByAssignedUserRow{}, err
 	}
-
 	return dbTasks, nil
 }
 

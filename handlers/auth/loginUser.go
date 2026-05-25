@@ -45,7 +45,6 @@ func LoginUser(ctx *gin.Context) {
 		}
 
 		jwtToken, err := services.GetJwtToken(ctx.Request.Context(), userDetails)
-		log.Println(jwtToken)
 		response := models.SucessResponse{
 			Code:    200,
 			Message: "login successful",
