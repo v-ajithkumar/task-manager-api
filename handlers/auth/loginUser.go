@@ -1,7 +1,6 @@
 package authHandlers
 
 import (
-	"log"
 	"taskmanager/conn"
 	"taskmanager/models"
 	"taskmanager/services"
@@ -23,7 +22,6 @@ func LoginUser(ctx *gin.Context) {
 
 	//check user password with dbPassword
 	success, err := services.CheckPasswordInDb(ctx.Request.Context(), conn.Queries, &login)
-
 	if err != nil {
 		response := models.ErrorResponse{
 			Code:    401,
@@ -32,7 +30,6 @@ func LoginUser(ctx *gin.Context) {
 		ctx.JSON(401, response)
 	}
 
-	//sucesss response
 	if success {
 		userDetails, err := services.GetUserDetails(ctx.Request.Context(), conn.Queries, &login)
 		if err != nil {
@@ -43,7 +40,7 @@ func LoginUser(ctx *gin.Context) {
 			ctx.JSON(500, response)
 			return
 		}
-
+		//Get jwt token from func GetJwtToken and sends it to sucess response
 		jwtToken, err := services.GetJwtToken(ctx.Request.Context(), userDetails)
 		response := models.SucessResponse{
 			Code:    200,
