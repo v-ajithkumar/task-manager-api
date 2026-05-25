@@ -157,21 +157,25 @@ func InsertTask(ctx context.Context, q sqlc.Queries, tasks *models.Tasks, userId
 }
 
 func UpdateTask(ctx context.Context, UpdateTask *models.Tasks, q *sqlc.Queries, userRole string, taskId int16, pool *pgxpool.Pool, userId int16) (sqlc.Task, error) {
-	var UpdatedDbTask sqlc.Task
-	var err error
-
-	dbTaskFetched, error := FetchTask(ctx, q, taskId)
-	if error != nil {
-		return sqlc.Task{}, error
-	}
 
 	transaction, transactionErr := pool.Begin(ctx)
 	if transactionErr != nil {
 		return sqlc.Task{}, transactionErr
 	}
-
+	
+	defer transaction.Rollback(ctx)
 	qtx := q.WithTx(transaction)
 
+
+	var UpdatedDbTask sqlc.Task
+	var err error
+
+	dbTaskFetched, error := FetchTask(ctx, qtx, taskId)
+	if error != nil {
+		return sqlc.Task{}, error
+	}
+
+	
 	UserDB, UserFectchErr := qtx.GetUserByUserID(ctx, userId)
 	if UserFectchErr != nil {
 		return sqlc.Task{}, UserFectchErr
@@ -191,7 +195,7 @@ func UpdateTask(ctx context.Context, UpdateTask *models.Tasks, q *sqlc.Queries, 
 				return sqlc.Task{}, err
 			}
 		} else {
-			return sqlc.Task{}, errors.New("user are only allowed to update only their task")
+			return sqlc.Task{}, errors.New("users are only allowed to update only their task")
 		}
 
 	}
@@ -213,7 +217,7 @@ func UpdateTask(ctx context.Context, UpdateTask *models.Tasks, q *sqlc.Queries, 
 	if err != nil {
 		return sqlc.Task{}, err
 	}
-	defer transaction.Rollback(ctx)
+
 
 	if UpdatedDbTask.Status == utils.PgtypeText("completed") && dbTaskFetched.Status != utils.PgtypeText("completed") {
 

@@ -1,7 +1,6 @@
 package tasksHandlers
 
 import (
-	"log"
 	"net/http"
 	"taskmanager/conn"
 	"taskmanager/models"
@@ -30,7 +29,7 @@ func UpdateTask(ctx *gin.Context) {
 
 	//if user sends other fields sends error responses
 	if userRole == "user" {
-		if UpdateTask.Title != "" || UpdateTask.Description != "" {
+		if UpdateTask.Title != "" && UpdateTask.Description != "" && UpdateTask.DueDate == "" {
 			response := models.ErrorResponse{
 				Code:    403,
 				Message: "Users can only update status, and priority",
@@ -70,9 +69,9 @@ func UpdateTask(ctx *gin.Context) {
 	}
 	userId := ctx.GetInt16("user_id")
 	dbTask, UpdateErr := services.UpdateTask(ctx.Request.Context(), &UpdateTask, conn.Queries, userRole, taskId, conn.Pool, userId)
-	log.Println(UpdateErr)
+
 	if UpdateErr != nil {
-		if UpdateErr.Error() == "user are only allowed to update only their task" {
+		if UpdateErr.Error() == "users are only allowed to update only their task" {
 			response := models.ErrorResponse{
 				Code:    403,
 				Message: "Users allowed only Update their tasks",
@@ -92,5 +91,5 @@ func UpdateTask(ctx *gin.Context) {
 		Message: "task updated sucessfully",
 		Data:    dbTask,
 	}
-	ctx.JSON(201, response)
+	ctx.JSON(200, response)
 }
