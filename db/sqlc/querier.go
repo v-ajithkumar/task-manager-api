@@ -9,6 +9,7 @@ import (
 )
 
 type Querier interface {
+	AddTeamPoints(ctx context.Context, arg AddTeamPointsParams) error
 	CreateTask(ctx context.Context, arg CreateTaskParams) (Task, error)
 	CreateUser(ctx context.Context, arg CreateUserParams) (User, error)
 	DeleteTask(ctx context.Context, taskID int16) (Task, error)
@@ -17,6 +18,7 @@ type Querier interface {
 	GetTaskByID(ctx context.Context, taskID int16) (Task, error)
 	GetTasksByAssignedUser(ctx context.Context, arg GetTasksByAssignedUserParams) ([]GetTasksByAssignedUserRow, error)
 	GetUserByEmailAndPhone(ctx context.Context, arg GetUserByEmailAndPhoneParams) (GetUserByEmailAndPhoneRow, error)
+	GetUserByUserID(ctx context.Context, userID int16) (User, error)
 	GetUserDataByEmail(ctx context.Context, email string) (GetUserDataByEmailRow, error)
 	UpdateTask(ctx context.Context, arg UpdateTaskParams) (Task, error)
 }

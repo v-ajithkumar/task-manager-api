@@ -10,6 +10,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 // func NewService(queries *sqlc.Queries) *models.Querysqlc {
@@ -155,8 +156,8 @@ func InsertTask(ctx context.Context, q sqlc.Queries, tasks *models.Tasks, userId
 	return dbTask, nil
 }
 
-func UpdateTask(ctx context.Context, UpdateTask *models.Tasks, q *sqlc.Queries, userRole string, taskId int16) (sqlc.Task, error) {
-	var dbTask sqlc.Task
+func UpdateTask(ctx context.Context, UpdateTask *models.Tasks, q *sqlc.Queries, userRole string, taskId int16, pool *pgxpool.Pool, userId int16) (sqlc.Task, error) {
+	var UpdatedDbTask sqlc.Task
 	var err error
 
 	dbTaskFetched, error := FetchTask(ctx, q, taskId)
@@ -164,23 +165,39 @@ func UpdateTask(ctx context.Context, UpdateTask *models.Tasks, q *sqlc.Queries, 
 		return sqlc.Task{}, error
 	}
 
+	transaction, transactionErr := pool.Begin(ctx)
+	if transactionErr != nil {
+		return sqlc.Task{}, transactionErr
+	}
+
+	qtx := q.WithTx(transaction)
+
+	UserDB, UserFectchErr := qtx.GetUserByUserID(ctx, userId)
+	if UserFectchErr != nil {
+		return sqlc.Task{}, UserFectchErr
+	}
+
 	if userRole == "user" {
-		dbTask, err = q.UpdateTask(ctx, sqlc.UpdateTaskParams{
-			TaskID:      taskId,
-			Title:       dbTaskFetched.Title,
-			Description: dbTaskFetched.Description,
-			Status:      utils.PgtypeText(UpdateTask.Status),
-			Priority:    utils.PgtypeText(UpdateTask.Priority),
-			DueDate:     dbTaskFetched.DueDate,
-		})
-		if err != nil {
-			return sqlc.Task{}, err
+		if userId == dbTaskFetched.AssignedTo {
+			UpdatedDbTask, err = qtx.UpdateTask(ctx, sqlc.UpdateTaskParams{
+				TaskID:      taskId,
+				Title:       dbTaskFetched.Title,
+				Description: dbTaskFetched.Description,
+				Status:      utils.PgtypeText(UpdateTask.Status),
+				Priority:    utils.PgtypeText(UpdateTask.Priority),
+				DueDate:     dbTaskFetched.DueDate,
+			})
+			if err != nil {
+				return sqlc.Task{}, err
+			}
+		} else {
+			return sqlc.Task{}, errors.New("user are only allowed to update only their task")
 		}
 
 	}
-	
+
 	if userRole == "admin" {
-		dbTask, err = q.UpdateTask(ctx, sqlc.UpdateTaskParams{
+		UpdatedDbTask, err = qtx.UpdateTask(ctx, sqlc.UpdateTaskParams{
 			TaskID:      taskId,
 			Title:       UpdateTask.Title,
 			Description: utils.PgtypeText(UpdateTask.Description),
@@ -191,14 +208,35 @@ func UpdateTask(ctx context.Context, UpdateTask *models.Tasks, q *sqlc.Queries, 
 		if err != nil {
 			return sqlc.Task{}, err
 		}
+	}
+	points, err := utils.StringtoPgtypeInt2("5")
+	if err != nil {
+		return sqlc.Task{}, err
+	}
+	defer transaction.Rollback(ctx)
+
+	if UpdatedDbTask.Status == utils.PgtypeText("completed") && dbTaskFetched.Status != utils.PgtypeText("completed") {
+
+		pointsAddErr := qtx.AddTeamPoints(ctx, sqlc.AddTeamPointsParams{
+			Points: points,
+			TeamID: (UserDB.TeamID.Int16),
+		})
+
+		if pointsAddErr != nil {
+			return sqlc.Task{}, pointsAddErr
+		}
 
 	}
 
-	return dbTask, nil
+	commitErr := transaction.Commit(ctx)
+	if commitErr != nil {
+		return sqlc.Task{}, commitErr
+	}
+	return UpdatedDbTask, nil
 }
 
 func DeleteTask(ctx context.Context, q *sqlc.Queries, taskId int16) (sqlc.Task, error) {
-	
+
 	dbTask, err := q.DeleteTask(ctx, taskId)
 
 	if err != nil {

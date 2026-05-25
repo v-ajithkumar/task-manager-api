@@ -51,7 +51,7 @@ func LoginUser(ctx *gin.Context) {
 			Message: "login successful",
 			Data: gin.H{
 				"token": jwtToken,
-				"users": gin.H{
+				"user": gin.H{
 					"userId":      userDetails.UserID,
 					"name":        userDetails.Name,
 					"email":       userDetails.Email,

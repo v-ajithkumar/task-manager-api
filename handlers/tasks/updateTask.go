@@ -1,6 +1,7 @@
 package tasksHandlers
 
 import (
+	"log"
 	"net/http"
 	"taskmanager/conn"
 	"taskmanager/models"
@@ -46,9 +47,11 @@ func UpdateTask(ctx *gin.Context) {
 			Message: "invalid taskId",
 		}
 		ctx.JSON(400, response)
+		return
 	}
 
 	dbTask, fetchErr := services.FetchTask(ctx.Request.Context(), conn.Queries, taskId)
+
 	if fetchErr == pgx.ErrNoRows {
 		response := models.ErrorResponse{
 			Code:    404,
@@ -60,17 +63,26 @@ func UpdateTask(ctx *gin.Context) {
 	if fetchErr != nil {
 		response := models.ErrorResponse{
 			Code:    500,
-			Message: "internal server error",
+			Message: "internal server error1",
 		}
 		ctx.JSON(500, response)
 		return
 	}
-
-	dbTask, UpdateErr := services.UpdateTask(ctx.Request.Context(), &UpdateTask, conn.Queries, userRole, taskId)
+	userId := ctx.GetInt16("user_id")
+	dbTask, UpdateErr := services.UpdateTask(ctx.Request.Context(), &UpdateTask, conn.Queries, userRole, taskId, conn.Pool, userId)
+	log.Println(UpdateErr)
 	if UpdateErr != nil {
+		if UpdateErr.Error() == "user are only allowed to update only their task" {
+			response := models.ErrorResponse{
+				Code:    403,
+				Message: "Users allowed only Update their tasks",
+			}
+			ctx.JSON(403, response)
+			return
+		}
 		response := models.ErrorResponse{
 			Code:    500,
-			Message: "internal server error",
+			Message: "internal server error2",
 		}
 		ctx.JSON(500, response)
 		return
