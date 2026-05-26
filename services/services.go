@@ -141,8 +141,8 @@ func InsertTask(ctx context.Context, q sqlc.Queries, tasks *models.Tasks, userId
 			CreatedBy:   userId,
 			Title:       tasks.Title,
 			Description: utils.PgtypeText(tasks.Description),
-			Status:      utils.PgtypeText(tasks.Status),
-			Priority:    utils.PgtypeText(tasks.Priority),
+			Status:      utils.PgtypeText(string(tasks.Status)),
+			Priority:    utils.PgtypeText(string(tasks.Priority)),
 			DueDate:     utils.PgtypeTimestamp(tasks.DueDate),
 			AssignedTo:  assignedTo,
 		})
@@ -179,8 +179,8 @@ func UpdateTask(ctx context.Context, UpdateTask *models.Tasks, q *sqlc.Queries, 
 				TaskID:      taskId,
 				Title:       dbTaskFetched.Title,
 				Description: dbTaskFetched.Description,
-				Status:      utils.PgtypeText(UpdateTask.Status),
-				Priority:    utils.PgtypeText(UpdateTask.Priority),
+				Status:      utils.PgtypeText(string(UpdateTask.Status)),
+				Priority:    utils.PgtypeText(string(UpdateTask.Priority)),
 				DueDate:     dbTaskFetched.DueDate,
 			})
 			if err != nil {
@@ -196,8 +196,8 @@ func UpdateTask(ctx context.Context, UpdateTask *models.Tasks, q *sqlc.Queries, 
 			TaskID:      taskId,
 			Title:       UpdateTask.Title,
 			Description: utils.PgtypeText(UpdateTask.Description),
-			Status:      utils.PgtypeText(UpdateTask.Status),
-			Priority:    utils.PgtypeText(UpdateTask.Priority),
+			Status:      utils.PgtypeText(string(UpdateTask.Status)),
+			Priority:    utils.PgtypeText(string(UpdateTask.Priority)),
 			DueDate:     utils.PgtypeTimestamp(UpdateTask.DueDate),
 		})
 		if err != nil {
@@ -249,10 +249,10 @@ func FetchTask(ctx context.Context, q *sqlc.Queries, taskid int16) (sqlc.Task, e
 	return dbTask, nil
 }
 
-func FetchTaskAsUser(ctx context.Context, q *sqlc.Queries, userId interface{}, limit int32, offset int32) ([]sqlc.GetTasksByAssignedUserRow, error) {
-	id := int16(userId.(float64))
+func FetchTaskAsUser(ctx context.Context, q *sqlc.Queries, userId int16, limit int32, offset int32) ([]sqlc.GetTasksByAssignedUserRow, error) {
+
 	dbTasks, err := q.GetTasksByAssignedUser(ctx, sqlc.GetTasksByAssignedUserParams{
-		AssignedTo: id,
+		AssignedTo: userId,
 		Limit:      limit,
 		Offset:     offset,
 	})

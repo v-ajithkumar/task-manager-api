@@ -92,7 +92,7 @@ func StringToInt16(input string) (int16, error) {
 	if err != nil {
 		return 0, err
 	}
-	return int16(num), err
+	return int16(num), nil
 }
 
 func StringToInt32(input string) (int32, error) {
@@ -100,7 +100,7 @@ func StringToInt32(input string) (int32, error) {
 	if err != nil {
 		return 0, err
 	}
-	return int32(num), err
+	return int32(num), nil
 }
 
 func StringtoPgtypeInt2(input string) (pgtype.Int2, error) {
@@ -112,5 +112,5 @@ func StringtoPgtypeInt2(input string) (pgtype.Int2, error) {
 		Int16: int16(num),
 		Valid: true,
 	}
-	return res, err
+	return res, nil
 }

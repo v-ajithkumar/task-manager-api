@@ -1,36 +1,32 @@
 package models
 
-import (
-	"time"
-)
+// type UserTable struct {
+// 	UserID       int       `json:"userId"`
+// 	Name         string    `json:"name"`
+// 	Email        string    `json:"email"`
+// 	PasswordHash string    `json:"passwordHash"`
+// 	Phone        int       `json:"phone"`
+// 	DOB          time.Time `json:"dob"`
+// 	CreatedAt    time.Time `json:"createdAt"`
+// }
 
-type UserTable struct {
-	UserID       int       `json:"userId"`
-	Name         string    `json:"name"`
-	Email        string    `json:"email"`
-	PasswordHash string    `json:"passwordHash"`
-	Phone        int       `json:"phone"`
-	DOB          time.Time `json:"dob"`
-	CreatedAt    time.Time `json:"createdAt"`
-}
+// type RolesTable struct {
+// 	RoleID   int    `json:"roleId"`
+// 	RoleName string `json:"roleName"`
+// }
 
-type RolesTable struct {
-	RoleID   int    `json:"roleId"`
-	RoleName string `json:"roleName"`
-}
-
-type TaskTable struct {
-	TaskID      int       `json:"taskId"`
-	UserID      int       `json:"userId"`
-	Title       string    `json:"title"`
-	Description string    `json:"description"`
-	Status      string    `json:"status"`
-	Priority    string    `json:"priority"`
-	DueDate     time.Time `json:"dueDate"`
-	CreatedAt   time.Time `json:"createdAt"`
-	UpdatedAt   time.Time `json:"updatedAt"`
-	DeletedAt   time.Time `json:"deletedAt"`
-}
+// type TaskTable struct {
+// 	TaskID      int       `json:"taskId"`
+// 	UserID      int       `json:"userId"`
+// 	Title       string    `json:"title"`
+// 	Description string    `json:"description"`
+// 	Status      string    `json:"status"`
+// 	Priority    string    `json:"priority"`
+// 	DueDate     time.Time `json:"dueDate"`
+// 	CreatedAt   time.Time `json:"createdAt"`
+// 	UpdatedAt   time.Time `json:"updatedAt"`
+// 	DeletedAt   time.Time `json:"deletedAt"`
+// }
 
 // RegisterUser request
 type User struct {
@@ -49,23 +45,39 @@ type Login struct {
 	Password string `json:"password" binding:"required"`
 }
 
+type TaskStatus string
+
+const (
+	InProgress TaskStatus = "in_progress"
+	Pending    TaskStatus = "pending"
+	Completed  TaskStatus = "completed"
+)
+
+type TaskPriority string
+
+const (
+	Low    TaskPriority = "low"
+	Medium TaskPriority = "medium"
+	High   TaskPriority = "high"
+)
+
 // Create Task
 type Tasks struct {
-	Title       string `json:"title"`
-	Description string `json:"description"`
-	Status      string `json:"status" binding:"required"`
-	Priority    string `json:"priority" binding:"required"`
-	DueDate     string `json:"dueDate"`
-	AssignedTo  string `json:"assignedTo"`
+	Title       string       `json:"title"`
+	Description string       `json:"description"`
+	Status      TaskStatus   `json:"status" binding:"required"`   // Note: add enums here
+	Priority    TaskPriority `json:"priority" binding:"required"` // Note: add enums here
+	DueDate     string       `json:"dueDate"`                     // Note: check why timestamp type is not supported
+	AssignedTo  string       `json:"assignedTo"`
 }
 
 // Update Task
 type UpdateTask struct {
-	Title       string `json:"title" binding:"required"`
-	Description string `json:"description" binding:"required"`
-	Status      string `json:"status" binding:"required"`
-	Priority    string `json:"priority" binding:"required"`
-	DueDate     string `json:"dueDate" binding:"required"`
+	Title       string       `json:"title" binding:"required"`
+	Description string       `json:"description" binding:"required"`
+	Status      TaskStatus   `json:"status" binding:"required"`   // Note: add enums here
+	Priority    TaskPriority `json:"priority" binding:"required"` // Note: add enums here
+	DueDate     string       `json:"dueDate" binding:"required"`
 }
 
 // Response Models

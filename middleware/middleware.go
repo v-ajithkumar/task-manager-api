@@ -68,7 +68,7 @@ func ValidateJWT() gin.HandlerFunc {
 				Code: 403,
 				Message: "unauthorized role",
 			}
-			ctx.JSON(403,response)
+			ctx.JSON(http.StatusForbidden,response)
 			ctx.Abort()
 			return 
 		}

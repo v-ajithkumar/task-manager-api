@@ -41,6 +41,7 @@ func DeleteTask(ctx *gin.Context) {
 			Message: "invalid taskId",
 		}
 		ctx.JSON(400, response)
+		return
 	}
 	//check tasks is in db
 	_, checkError := services.FetchTask(ctx.Request.Context(), conn.Queries, id)

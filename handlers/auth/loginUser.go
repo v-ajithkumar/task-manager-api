@@ -9,7 +9,7 @@ import (
 )
 
 func LoginUser(ctx *gin.Context) {
-	var login models.Login
+	var login models.Login 
 	//client error or binding error
 	if err := ctx.ShouldBindJSON(&login); err != nil {
 		response := models.ErrorResponse{
