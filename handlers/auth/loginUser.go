@@ -9,7 +9,7 @@ import (
 )
 
 func LoginUser(ctx *gin.Context) {
-	var login models.Login 
+	var login models.Login
 	//client error or binding error
 	if err := ctx.ShouldBindJSON(&login); err != nil {
 		response := models.ErrorResponse{
@@ -18,8 +18,7 @@ func LoginUser(ctx *gin.Context) {
 		}
 		ctx.JSON(400, response)
 		return
-	}
-
+	}		
 	//check user password with dbPassword
 	success, err := services.CheckPasswordInDb(ctx.Request.Context(), conn.Queries, &login)
 	if err != nil {

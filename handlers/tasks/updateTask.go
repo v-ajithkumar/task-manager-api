@@ -70,7 +70,7 @@ func UpdateTask(ctx *gin.Context) {
 
 	userId := ctx.GetInt16("user_id")
 	dbTask, UpdateErr := services.UpdateTask(ctx.Request.Context(), &UpdateTask, conn.Queries, userRole, taskId, conn.Pool, userId)
-
+	
 	if UpdateErr != nil {
 		if UpdateErr.Error() == "users are only allowed to update only their task" {
 			response := models.ErrorResponse{

@@ -3,6 +3,7 @@ package services
 import (
 	"context"
 	"errors"
+	"log"
 	"taskmanager/db/sqlc"
 	"taskmanager/models"
 	"taskmanager/utils"
@@ -143,7 +144,7 @@ func InsertTask(ctx context.Context, q sqlc.Queries, tasks *models.Tasks, userId
 	case tasks.Status == models.Pending:
 		status = sqlc.StatusPending
 	case tasks.Status == models.Completed:
-		status = sqlc.StatusPending
+		status = sqlc.StatusCompleted
 	}
 	var priority sqlc.Priority
 	switch {
@@ -197,6 +198,7 @@ func UpdateTask(ctx context.Context, UpdateTask *models.Tasks, q *sqlc.Queries, 
 	if error != nil {
 		return sqlc.Task{}, error
 	}
+	log.Println(dbTaskFetched)
 	var status sqlc.Status
 	switch {
 	case UpdateTask.Status == models.InProgress:
@@ -204,7 +206,7 @@ func UpdateTask(ctx context.Context, UpdateTask *models.Tasks, q *sqlc.Queries, 
 	case UpdateTask.Status == models.Pending:
 		status = sqlc.StatusPending
 	case UpdateTask.Status == models.Completed:
-		status = sqlc.StatusPending
+		status = sqlc.StatusCompleted
 	}
 
 	var priority sqlc.Priority
@@ -259,6 +261,7 @@ func UpdateTask(ctx context.Context, UpdateTask *models.Tasks, q *sqlc.Queries, 
 			return sqlc.Task{}, err
 		}
 	}
+
 	points, err := utils.StringtoPgtypeInt2("5")
 	if err != nil {
 		return sqlc.Task{}, err
@@ -269,9 +272,7 @@ func UpdateTask(ctx context.Context, UpdateTask *models.Tasks, q *sqlc.Queries, 
 		return sqlc.Task{}, UserFectchErr
 	}
 
-	var UpdatePointStatus sqlc.NullStatus = sqlc.NullStatus{Status: sqlc.StatusCompleted}
-
-	if UpdatedDbTask.Status == UpdatePointStatus && dbTaskFetched.Status != UpdatePointStatus {
+	if UpdatedDbTask.Status.Status == sqlc.StatusCompleted && dbTaskFetched.Status.Status != sqlc.StatusCompleted {
 
 		pointsAddErr := qtx.AddTeamPoints(ctx, sqlc.AddTeamPointsParams{
 			Points: points,
