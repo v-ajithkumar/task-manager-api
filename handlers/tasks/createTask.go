@@ -11,6 +11,7 @@ import (
 
 func CreateTask(ctx *gin.Context) {
 	var tasks models.Tasks
+
 	//binding or client error
 	if err := ctx.ShouldBindJSON(&tasks); err != nil {
 		response := models.ErrorResponse{
@@ -22,6 +23,7 @@ func CreateTask(ctx *gin.Context) {
 	}
 
 	userRole := ctx.GetString("role")
+
 	//if user creates tasks
 	if userRole == "user" {
 		response := models.ErrorResponse{
@@ -33,10 +35,8 @@ func CreateTask(ctx *gin.Context) {
 	}
 
 	userID := ctx.GetInt16("user_id")
-	// log.Println("user id :",userID)
-	//insert task into db
 	dbTask, err := services.InsertTask(ctx.Request.Context(), *conn.Queries, &tasks, userID, userRole)
-	// log.Println(err)
+
 	if err != nil {
 		response := models.ErrorResponse{
 			Code:    500,

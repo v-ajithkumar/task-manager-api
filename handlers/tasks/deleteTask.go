@@ -1,7 +1,6 @@
 package tasksHandlers
 
 import (
-	"log"
 	"taskmanager/conn"
 	"taskmanager/models"
 	"taskmanager/services"
@@ -53,12 +52,10 @@ func DeleteTask(ctx *gin.Context) {
 		ctx.JSON(404, response)
 		return
 	}
-	
 
 	//softdelete task in db
 	dbTask, err := services.DeleteTask(ctx.Request.Context(), conn.Queries, id)
 	if err != nil {
-		log.Println(err)
 		response := models.ErrorResponse{
 			Code:    500,
 			Message: "internal server  error",

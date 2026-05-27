@@ -42,8 +42,8 @@ type GetTasksByAssignedUserRow struct {
 	CreatedBy   int16            `json:"created_by"`
 	Title       string           `json:"title"`
 	Description pgtype.Text      `json:"description"`
-	Status      pgtype.Text      `json:"status"`
-	Priority    pgtype.Text      `json:"priority"`
+	Status      NullStatus       `json:"status"`
+	Priority    NullPriority     `json:"priority"`
 	DueDate     pgtype.Timestamp `json:"due_date"`
 	CreatedAt   pgtype.Timestamp `json:"created_at"`
 	UpdatedAt   pgtype.Timestamp `json:"updated_at"`

@@ -136,17 +136,42 @@ func InsertTask(ctx context.Context, q sqlc.Queries, tasks *models.Tasks, userId
 	var dbTask sqlc.Task
 	var errors error
 
+	var status sqlc.Status
+	switch {
+	case tasks.Status == models.InProgress:
+		status = sqlc.StatusInProgress
+	case tasks.Status == models.Pending:
+		status = sqlc.StatusPending
+	case tasks.Status == models.Completed:
+		status = sqlc.StatusPending
+	}
+	var priority sqlc.Priority
+	switch {
+	case tasks.Priority == models.High:
+		priority = sqlc.PriorityHigh
+	case tasks.Priority == models.Medium:
+		priority = sqlc.PriorityMedium
+	case tasks.Priority == models.Low:
+		priority = sqlc.PriorityLow
+	}
+
 	if userRole == "admin" {
 		dbTask, errors = q.CreateTask(ctx, sqlc.CreateTaskParams{
 			CreatedBy:   userId,
 			Title:       tasks.Title,
 			Description: utils.PgtypeText(tasks.Description),
-			Status:      utils.PgtypeText(string(tasks.Status)),
-			Priority:    utils.PgtypeText(string(tasks.Priority)),
-			DueDate:     utils.PgtypeTimestamp(tasks.DueDate),
-			AssignedTo:  assignedTo,
+			Status: sqlc.NullStatus{
+				Status: status,
+				Valid:  true,
+			},
+			Priority: sqlc.NullPriority{
+				Priority: priority,
+				Valid:    true,
+			},
+			DueDate:    utils.PgtypeTimestamp(tasks.DueDate),
+			AssignedTo: assignedTo,
 		})
-
+		// fmt.Println(errors.Error())
 		if errors != nil {
 			return sqlc.Task{}, errors
 		}
@@ -172,16 +197,40 @@ func UpdateTask(ctx context.Context, UpdateTask *models.Tasks, q *sqlc.Queries, 
 	if error != nil {
 		return sqlc.Task{}, error
 	}
+	var status sqlc.Status
+	switch {
+	case UpdateTask.Status == models.InProgress:
+		status = sqlc.StatusInProgress
+	case UpdateTask.Status == models.Pending:
+		status = sqlc.StatusPending
+	case UpdateTask.Status == models.Completed:
+		status = sqlc.StatusPending
+	}
 
+	var priority sqlc.Priority
+	switch {
+	case UpdateTask.Priority == models.High:
+		priority = sqlc.PriorityHigh
+	case UpdateTask.Priority == models.Medium:
+		priority = sqlc.PriorityMedium
+	case UpdateTask.Priority == models.Low:
+		priority = sqlc.PriorityLow
+	}
 	if userRole == "user" {
 		if userId == dbTaskFetched.AssignedTo {
 			UpdatedDbTask, err = qtx.UpdateTask(ctx, sqlc.UpdateTaskParams{
 				TaskID:      taskId,
 				Title:       dbTaskFetched.Title,
 				Description: dbTaskFetched.Description,
-				Status:      utils.PgtypeText(string(UpdateTask.Status)),
-				Priority:    utils.PgtypeText(string(UpdateTask.Priority)),
-				DueDate:     dbTaskFetched.DueDate,
+				Status: sqlc.NullStatus{
+					Status: status,
+					Valid:  true,
+				},
+				Priority: sqlc.NullPriority{
+					Priority: priority,
+					Valid:    true,
+				},
+				DueDate: dbTaskFetched.DueDate,
 			})
 			if err != nil {
 				return sqlc.Task{}, err
@@ -196,9 +245,15 @@ func UpdateTask(ctx context.Context, UpdateTask *models.Tasks, q *sqlc.Queries, 
 			TaskID:      taskId,
 			Title:       UpdateTask.Title,
 			Description: utils.PgtypeText(UpdateTask.Description),
-			Status:      utils.PgtypeText(string(UpdateTask.Status)),
-			Priority:    utils.PgtypeText(string(UpdateTask.Priority)),
-			DueDate:     utils.PgtypeTimestamp(UpdateTask.DueDate),
+			Status: sqlc.NullStatus{
+				Status: status,
+				Valid:  true,
+			},
+			Priority: sqlc.NullPriority{
+				Priority: priority,
+				Valid:    true,
+			},
+			DueDate: utils.PgtypeTimestamp(UpdateTask.DueDate),
 		})
 		if err != nil {
 			return sqlc.Task{}, err
@@ -214,7 +269,9 @@ func UpdateTask(ctx context.Context, UpdateTask *models.Tasks, q *sqlc.Queries, 
 		return sqlc.Task{}, UserFectchErr
 	}
 
-	if UpdatedDbTask.Status == utils.PgtypeText("completed") && dbTaskFetched.Status != utils.PgtypeText("completed") {
+	var UpdatePointStatus sqlc.NullStatus = sqlc.NullStatus{Status: sqlc.StatusCompleted}
+
+	if UpdatedDbTask.Status == UpdatePointStatus && dbTaskFetched.Status != UpdatePointStatus {
 
 		pointsAddErr := qtx.AddTeamPoints(ctx, sqlc.AddTeamPointsParams{
 			Points: points,

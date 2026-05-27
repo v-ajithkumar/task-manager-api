@@ -45,39 +45,39 @@ type Login struct {
 	Password string `json:"password" binding:"required"`
 }
 
-type TaskStatus string
+type Status string
 
 const (
-	InProgress TaskStatus = "in_progress"
-	Pending    TaskStatus = "pending"
-	Completed  TaskStatus = "completed"
+	InProgress Status = "in_progress"
+	Pending    Status = "pending"
+	Completed  Status = "completed"
 )
 
-type TaskPriority string
+type Priority string
 
 const (
-	Low    TaskPriority = "low"
-	Medium TaskPriority = "medium"
-	High   TaskPriority = "high"
+	Low    Priority = "low"
+	Medium Priority = "medium"
+	High   Priority = "high"
 )
 
 // Create Task
 type Tasks struct {
-	Title       string       `json:"title"`
-	Description string       `json:"description"`
-	Status      TaskStatus   `json:"status" binding:"required"`   // Note: add enums here
-	Priority    TaskPriority `json:"priority" binding:"required"` // Note: add enums here
-	DueDate     string       `json:"dueDate"`                     // Note: check why timestamp type is not supported
-	AssignedTo  string       `json:"assignedTo"`
+	Title       string   `json:"title"`
+	Description string   `json:"description"`
+	Status      Status   `json:"status" binding:"required"`   
+	Priority    Priority `json:"priority" binding:"required"` 
+	DueDate     string   `json:"dueDate"`                     // Note: check why timestamp type is not supported
+	AssignedTo  string   `json:"assignedTo"`
 }
 
 // Update Task
 type UpdateTask struct {
-	Title       string       `json:"title" binding:"required"`
-	Description string       `json:"description" binding:"required"`
-	Status      TaskStatus   `json:"status" binding:"required"`   // Note: add enums here
-	Priority    TaskPriority `json:"priority" binding:"required"` // Note: add enums here
-	DueDate     string       `json:"dueDate" binding:"required"`
+	Title       string   `json:"title" binding:"required"`
+	Description string   `json:"description" binding:"required"`
+	Status      Status   `json:"status" binding:"required"`   
+	Priority    Priority `json:"priority" binding:"required"` 
+	DueDate     string   `json:"dueDate" binding:"required"`
 }
 
 // Response Models

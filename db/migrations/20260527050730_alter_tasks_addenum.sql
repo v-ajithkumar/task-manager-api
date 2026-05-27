@@ -1,0 +1,18 @@
+-- +goose Up
+CREATE TYPE STATUS AS ENUM('pending','in_progress','completed');
+CREATE TYPE PRIORITY AS ENUM('low','medium','high');
+ 
+ALTER TABLE tasks 
+ALTER COLUMN status TYPE STATUS USING status::STATUS,  
+ALTER COLUMN priority TYPE PRIORITY USING priority::PRIORITY;
+ 
+
+-- +goose Down
+ALTER TABLE tasks
+    ALTER COLUMN status TYPE VARCHAR(20),
+    ALTER COLUMN priority TYPE VARCHAR(20);
+
+DROP TYPE PRIORITY CASCADE;
+DROP TYPE STATUS CASCADE;
+
+

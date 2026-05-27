@@ -28,8 +28,8 @@ type UpdateTaskParams struct {
 	TaskID      int16            `json:"task_id"`
 	Title       string           `json:"title"`
 	Description pgtype.Text      `json:"description"`
-	Status      pgtype.Text      `json:"status"`
-	Priority    pgtype.Text      `json:"priority"`
+	Status      NullStatus       `json:"status"`
+	Priority    NullPriority     `json:"priority"`
 	DueDate     pgtype.Timestamp `json:"due_date"`
 }
 

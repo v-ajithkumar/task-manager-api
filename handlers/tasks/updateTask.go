@@ -48,7 +48,7 @@ func UpdateTask(ctx *gin.Context) {
 		ctx.JSON(400, response)
 		return
 	}
-	//check tasks is exits in the DB for update 
+	//check tasks is exits in the DB for update
 	dbTask, fetchErr := services.FetchTask(ctx.Request.Context(), conn.Queries, taskId)
 
 	if fetchErr == pgx.ErrNoRows {
@@ -62,12 +62,12 @@ func UpdateTask(ctx *gin.Context) {
 	if fetchErr != nil {
 		response := models.ErrorResponse{
 			Code:    500,
-			Message: "internal server error",
+			Message: "internal server error1",
 		}
 		ctx.JSON(500, response)
 		return
 	}
-	
+
 	userId := ctx.GetInt16("user_id")
 	dbTask, UpdateErr := services.UpdateTask(ctx.Request.Context(), &UpdateTask, conn.Queries, userRole, taskId, conn.Pool, userId)
 
