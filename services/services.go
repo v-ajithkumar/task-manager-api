@@ -172,7 +172,7 @@ func InsertTask(ctx context.Context, q sqlc.Queries, tasks *models.Tasks, userId
 			DueDate:    utils.PgtypeTimestamp(tasks.DueDate),
 			AssignedTo: assignedTo,
 		})
-		// fmt.Println(errors.Error())
+
 		if errors != nil {
 			return sqlc.Task{}, errors
 		}

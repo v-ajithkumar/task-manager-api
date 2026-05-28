@@ -1,33 +1,5 @@
 package models
 
-// type UserTable struct {
-// 	UserID       int       `json:"userId"`
-// 	Name         string    `json:"name"`
-// 	Email        string    `json:"email"`
-// 	PasswordHash string    `json:"passwordHash"`
-// 	Phone        int       `json:"phone"`
-// 	DOB          time.Time `json:"dob"`
-// 	CreatedAt    time.Time `json:"createdAt"`
-// }
-
-// type RolesTable struct {
-// 	RoleID   int    `json:"roleId"`
-// 	RoleName string `json:"roleName"`
-// }
-
-// type TaskTable struct {
-// 	TaskID      int       `json:"taskId"`
-// 	UserID      int       `json:"userId"`
-// 	Title       string    `json:"title"`
-// 	Description string    `json:"description"`
-// 	Status      string    `json:"status"`
-// 	Priority    string    `json:"priority"`
-// 	DueDate     time.Time `json:"dueDate"`
-// 	CreatedAt   time.Time `json:"createdAt"`
-// 	UpdatedAt   time.Time `json:"updatedAt"`
-// 	DeletedAt   time.Time `json:"deletedAt"`
-// }
-
 // RegisterUser request
 type User struct {
 	Role        string `json:"role" binding:"required"`
@@ -67,7 +39,7 @@ type Tasks struct {
 	Description string   `json:"description"`
 	Status      Status   `json:"status" binding:"required"`   
 	Priority    Priority `json:"priority" binding:"required"` 
-	DueDate     string   `json:"dueDate"`                     // Note: check why timestamp type is not supported
+	DueDate     string   `json:"dueDate"`                    
 	AssignedTo  string   `json:"assignedTo"`
 }
 

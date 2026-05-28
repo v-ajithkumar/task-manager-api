@@ -1,289 +1,1209 @@
 openapi: 3.0.0
+
 info:
   title: Task Manager API
   version: 1.0.0
-  description: Simple Task Manager API with authentication
+  description: Task Manager API with JWT Authentication and Role Management
 
 servers:
   - url: http://localhost:8080/
 
 tags:
   - name: Auth
+
   - name: Tasks
 
 paths:
-  /auth/signup:
+
+  # =====================================================
+  # AUTH
+  # =====================================================
+
+  /auth/register:
+
     post:
-      summary: Register user
-      tags: [Auth]
+      summary: Register new user
+
+      tags:
+        - Auth
+
       requestBody:
-        $ref: "#/components/requestBodies/SignupBody"
+        required: true
+
+        content:
+          application/json:
+
+            schema:
+              $ref: "#/components/schemas/RegisterRequest"
+
       responses:
+
         "201":
-          $ref: "#/components/responses/CreatedResponse"
+          description: User registered successfully
+
+          content:
+            application/json:
+
+              schema:
+                $ref: "#/components/schemas/RegisterResponse"
+
         "400":
-          $ref: "#/components/responses/BadRequest"
+          description: Invalid request body
+
+          content:
+            application/json:
+
+              schema:
+                $ref: "#/components/schemas/RegisterBadRequestResponse"
+
         "409":
-          $ref: "#/components/responses/Conflict"
+          description: User already exists
+
+          content:
+            application/json:
+
+              schema:
+                $ref: "#/components/schemas/RegisterConflictResponse"
+
         "500":
-          $ref: "#/components/responses/InternalServerError"
+          description: Internal server error
+
+          content:
+            application/json:
+
+              schema:
+                $ref: "#/components/schemas/RegisterInternalServerErrorResponse"
 
   /auth/login:
+
     post:
       summary: Login user
-      tags: [Auth]
+
+      tags:
+        - Auth
+
       requestBody:
-        $ref: "#/components/requestBodies/LoginBody"
+        required: true
+
+        content:
+          application/json:
+
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+
       responses:
+
         "200":
-          $ref: "#/components/responses/OkResponse"
+          description: Login successful
+
+          content:
+            application/json:
+
+              schema:
+                $ref: "#/components/schemas/LoginResponse"
+
         "400":
-          $ref: "#/components/responses/BadRequest"
+          description: Invalid request body
+
+          content:
+            application/json:
+
+              schema:
+                $ref: "#/components/schemas/LoginBadRequestResponse"
+
         "401":
-          $ref: "#/components/responses/Unauthorized"
+          description: Invalid email or password
+
+          content:
+            application/json:
+
+              schema:
+                $ref: "#/components/schemas/LoginUnauthorizedResponse"
+
         "500":
-          $ref: "#/components/responses/InternalServerError"
+          description: Internal server error
+
+          content:
+            application/json:
+
+              schema:
+                $ref: "#/components/schemas/LoginInternalServerErrorResponse"
+
+  # =====================================================
+  # TASKS
+  # =====================================================
 
   /tasks:
-    post:
-      summary: Create a task
-      tags: [Tasks]
+
+    get:
+      summary: Fetch tasks with pagination
+
+      description: |
+        Admin users receive all tasks.
+        Normal users receive only assigned tasks.
+
+      tags:
+        - Tasks
+
       security:
         - bearerAuth: []
-      requestBody:
-        $ref: "#/components/requestBodies/TaskBody"
+
+      parameters:
+
+        - name: page
+          in: query
+          required: false
+
+          schema:
+            type: integer
+            default: 1
+            example: 1
+
+          description: Page number
+
+        - name: limit
+          in: query
+          required: false
+
+          schema:
+            type: integer
+            default: 10
+            example: 10
+
+          description: Number of tasks per page
+
       responses:
-        "201":
-          $ref: "#/components/responses/CreatedResponse"
+
+        "200":
+          description: Tasks fetched successfully
+
+          content:
+            application/json:
+
+              schema:
+                $ref: "#/components/schemas/GetTasksResponse"
+
         "400":
-          $ref: "#/components/responses/BadRequest"
+          description: Invalid pagination values
+
+          content:
+            application/json:
+
+              schema:
+                $ref: "#/components/schemas/GetTasksBadRequestResponse"
+
         "401":
-          $ref: "#/components/responses/Unauthorized"
+          description: Invalid or expired token
+
+          content:
+            application/json:
+
+              schema:
+                $ref: "#/components/schemas/GetTasksUnauthorizedResponse"
+
+        "403":
+          description: Access denied
+
+          content:
+            application/json:
+
+              schema:
+                $ref: "#/components/schemas/GetTasksForbiddenResponse"
+
         "500":
-          $ref: "#/components/responses/InternalServerError"
+          description: Internal server error
+
+          content:
+            application/json:
+
+              schema:
+                $ref: "#/components/schemas/GetTasksInternalServerErrorResponse"
+
+    post:
+      summary: Create task
+
+      tags:
+        - Tasks
+
+      security:
+        - bearerAuth: []
+
+      requestBody:
+        required: true
+
+        content:
+          application/json:
+
+            schema:
+              $ref: "#/components/schemas/CreateTaskRequest"
+
+      responses:
+
+        "201":
+          description: Task created successfully
+
+          content:
+            application/json:
+
+              schema:
+                $ref: "#/components/schemas/CreateTaskResponse"
+
+        "400":
+          description: Invalid request body
+
+          content:
+            application/json:
+
+              schema:
+                $ref: "#/components/schemas/CreateTaskBadRequestResponse"
+
+        "401":
+          description: Invalid or expired token
+
+          content:
+            application/json:
+
+              schema:
+                $ref: "#/components/schemas/CreateTaskUnauthorizedResponse"
+
+        "403":
+          description: Only admin can create tasks
+
+          content:
+            application/json:
+
+              schema:
+                $ref: "#/components/schemas/CreateTaskForbiddenResponse"
+
+        "500":
+          description: Internal server error
+
+          content:
+            application/json:
+
+              schema:
+                $ref: "#/components/schemas/CreateTaskInternalServerErrorResponse"
 
   /tasks/{id}:
+
     put:
-      summary: Update a task
-      tags: [Tasks]
+      summary: Update task
+
+      tags:
+        - Tasks
+
       security:
         - bearerAuth: []
+
       parameters:
         - $ref: "#/components/parameters/TaskId"
+
       requestBody:
-        $ref: "#/components/requestBodies/TaskBody"
+        required: true
+
+        content:
+          application/json:
+
+            schema:
+              $ref: "#/components/schemas/UpdateTaskRequest"
+
       responses:
+
         "200":
-          $ref: "#/components/responses/OkResponse"
+          description: Task updated successfully
+
+          content:
+            application/json:
+
+              schema:
+                $ref: "#/components/schemas/UpdateTaskResponse"
+
         "400":
-          $ref: "#/components/responses/BadRequest"
+          description: Invalid request body or task id
+
+          content:
+            application/json:
+
+              schema:
+                $ref: "#/components/schemas/UpdateTaskBadRequestResponse"
+
         "401":
-          $ref: "#/components/responses/Unauthorized"
+          description: Invalid or expired token
+
+          content:
+            application/json:
+
+              schema:
+                $ref: "#/components/schemas/UpdateTaskUnauthorizedResponse"
+
+        "403":
+          description: Access denied
+
+          content:
+            application/json:
+
+              schema:
+                $ref: "#/components/schemas/UpdateTaskForbiddenResponse"
+
         "404":
-          $ref: "#/components/responses/NotFound"
+          description: Task not found
+
+          content:
+            application/json:
+
+              schema:
+                $ref: "#/components/schemas/UpdateTaskNotFoundResponse"
+
         "500":
-          $ref: "#/components/responses/InternalServerError"
+          description: Internal server error
+
+          content:
+            application/json:
+
+              schema:
+                $ref: "#/components/schemas/UpdateTaskInternalServerErrorResponse"
 
     delete:
-      summary: Delete a task
-      tags: [Tasks]
+      summary: Delete task
+
+      tags:
+        - Tasks
+
       security:
         - bearerAuth: []
+
       parameters:
         - $ref: "#/components/parameters/TaskId"
+
       responses:
+
         "200":
-          $ref: "#/components/responses/OkResponse"
+          description: Task deleted successfully
+
+          content:
+            application/json:
+
+              schema:
+                $ref: "#/components/schemas/DeleteTaskResponse"
+
+        "400":
+          description: Invalid task id
+
+          content:
+            application/json:
+
+              schema:
+                $ref: "#/components/schemas/DeleteTaskBadRequestResponse"
+
         "401":
-          $ref: "#/components/responses/Unauthorized"
+          description: Invalid or expired token
+
+          content:
+            application/json:
+
+              schema:
+                $ref: "#/components/schemas/DeleteTaskUnauthorizedResponse"
+
+        "403":
+          description: Only admin can delete tasks
+
+          content:
+            application/json:
+
+              schema:
+                $ref: "#/components/schemas/DeleteTaskForbiddenResponse"
+
         "404":
-          $ref: "#/components/responses/NotFound"
+          description: Task not found
+
+          content:
+            application/json:
+
+              schema:
+                $ref: "#/components/schemas/DeleteTaskNotFoundResponse"
+
         "500":
-          $ref: "#/components/responses/InternalServerError"
+          description: Internal server error
+
+          content:
+            application/json:
+
+              schema:
+                $ref: "#/components/schemas/DeleteTaskInternalServerErrorResponse"
 
 components:
+
   securitySchemes:
+
     bearerAuth:
       type: http
       scheme: bearer
       bearerFormat: JWT
 
   parameters:
+
     TaskId:
       name: id
       in: path
       required: true
+
       schema:
         type: integer
         example: 1
 
   schemas:
-    SignupRequest:
+
+    # =====================================================
+    # ROLE
+    # =====================================================
+
+    Role:
       type: object
-      required: [name, email, password]
+
       properties:
+
+        roleId:
+          type: integer
+          example: 1
+
+        roleName:
+          type: string
+          example: admin
+
+    # =====================================================
+    # USER
+    # =====================================================
+
+    User:
+      type: object
+
+      properties:
+
+        userId:
+          type: integer
+          example: 1
+
         name:
           type: string
-          example: John
+          example: John Doe
+
         email:
           type: string
+          format: email
           example: john@gmail.com
-        password:
-          type: string
-          example: "john@123"
 
-    LoginRequest:
-      type: object
-      required: [email, password]
-      properties:
-        email:
+        phoneNumber:
           type: string
-          example: john@gmail.com
-        password:
-          type: string
-          example: "john@123"
+          example: 9876543210
 
-    TaskRequest:
-      type: object
-      required: [title]
-      properties:
-        title:
+        dateOfBirth:
           type: string
-          example: Learn Go
-        description:
-          type: string
-          example: Understand API design
+          format: date
+          example: "2000-05-10"
 
-    SuccessResponse:
-      type: object
-      properties:
-        success:
-          type: boolean
-        message:
-          type: string
+        role:
+          $ref: "#/components/schemas/Role"
 
-    LoginResponse:
-      type: object
-      properties:
-        success:
-          type: boolean
-        message:
-          type: string
-        data:
-          type: object
-          properties:
-            token:
-              type: string
+    # =====================================================
+    # TASK
+    # =====================================================
 
     Task:
       type: object
+
       properties:
-        id:
+
+        taskId:
           type: integer
+          example: 1
+
+        createdBy:
+          type: integer
+          example: 1
+
+        assignedTo:
+          type: integer
+          example: 5
+
         title:
           type: string
+          example: Fix login issue
+
+        description:
+          type: string
+          example: JWT refresh token bug
+
+        status:
+          type: string
+
+          enum:
+            - pending
+            - in_progress
+            - completed
+
+          example: pending
+
+        priority:
+          type: string
+
+          enum:
+            - low
+            - medium
+            - high
+
+          example: high
+
+        dueDate:
+          type: string
+          format: date-time
+          example: "2026-05-25T10:00:00Z"
+
+        createdAt:
+          type: string
+          format: date-time
+          example: "2026-05-20T09:30:00Z"
+
+        updatedAt:
+          type: string
+          format: date-time
+          nullable: true
+          example: "2026-05-21T11:00:00Z"
+
+    # =====================================================
+    # REGISTER
+    # =====================================================
+
+    RegisterRequest:
+      type: object
+
+      required:
+        - name
+        - email
+        - password
+
+      properties:
+
+        name:
+          type: string
+
+        email:
+          type: string
+          format: email
+
+        password:
+          type: string
+          format: password
+
+        role:
+          type: string
+
+        phoneNumber:
+          type: string
+
+        dateOfBirth:
+          type: string
+          format: date
+
+    RegisterResponse:
+      type: object
+
+      properties:
+
+        code:
+          type: integer
+          example: 201
+
+        message:
+          type: string
+          example: User registered successfully
+
+        data:
+
+          type: object
+
+          properties:
+
+            user:
+              $ref: "#/components/schemas/User"
+
+    RegisterBadRequestResponse:
+      type: object
+
+      properties:
+
+        code:
+          type: integer
+          example: 400
+
+        message:
+          type: string
+          example: Invalid request body
+
+    RegisterConflictResponse:
+      type: object
+
+      properties:
+
+        code:
+          type: integer
+          example: 409
+
+        message:
+          type: string
+          example: User already exists
+
+    RegisterInternalServerErrorResponse:
+      type: object
+
+      properties:
+
+        code:
+          type: integer
+          example: 500
+
+        message:
+          type: string
+          example: Internal server error
+
+    # =====================================================
+    # LOGIN
+    # =====================================================
+
+    LoginRequest:
+      type: object
+
+      required:
+        - email
+        - password
+
+      properties:
+
+        email:
+          type: string
+          format: email
+
+        password:
+          type: string
+          format: password
+
+    LoginResponse:
+      type: object
+
+      properties:
+
+        code:
+          type: integer
+          example: 200
+
+        message:
+          type: string
+          example: Login successful
+
+        data:
+
+          type: object
+
+          properties:
+
+            token:
+              type: string
+
+            user:
+              $ref: "#/components/schemas/User"
+
+    LoginBadRequestResponse:
+      type: object
+
+      properties:
+
+        code:
+          type: integer
+          example: 400
+
+        message:
+          type: string
+          example: Invalid request body
+
+    LoginUnauthorizedResponse:
+      type: object
+
+      properties:
+
+        code:
+          type: integer
+          example: 401
+
+        message:
+          type: string
+          example: Invalid email or password
+
+    LoginInternalServerErrorResponse:
+      type: object
+
+      properties:
+
+        code:
+          type: integer
+          example: 500
+
+        message:
+          type: string
+          example: Internal server error
+
+    # =====================================================
+    # TASK REQUESTS
+    # =====================================================
+
+    CreateTaskRequest:
+      type: object
+
+      required:
+        - assignedTo
+        - title
+        - status
+        - priority
+
+      properties:
+
+        assignedTo:
+          type: integer
+          example: 5
+
+        title:
+          type: string
+
         description:
           type: string
 
-    TaskCreateResponse:
+        status:
+          type: string
+
+          enum:
+            - pending
+            - in_progress
+            - completed
+
+        priority:
+          type: string
+
+          enum:
+            - low
+            - medium
+            - high
+
+        dueDate:
+          type: string
+          format: date-time
+          example: 2026-08-11T17:30:00+05:30
+
+    UpdateTaskRequest:
       type: object
+
       properties:
-        success:
-          type: boolean
+
+        title:
+          type: string
+
+        description:
+          type: string
+
+        status:
+          type: string
+
+          enum:
+            - pending
+            - in_progress
+            - completed
+
+        priority:
+          type: string
+
+          enum:
+            - low
+            - medium
+            - high
+
+        dueDate:
+          type: string
+          format: date-time
+          example: 2026-08-11T17:30:00+05:30
+
+    # =====================================================
+    # TASK RESPONSES
+    # =====================================================
+
+    CreateTaskResponse:
+      type: object
+
+      properties:
+
+        code:
+          type: integer
+          example: 201
+
         message:
           type: string
+          example: Task created successfully
+
         data:
-          $ref: "#/components/schemas/Task"
 
-  requestBodies:
-    SignupBody:
-      required: true
-      content:
-        application/json:
-          schema:
-            $ref: "#/components/schemas/SignupRequest"
+          type: object
 
-    LoginBody:
-      required: true
-      content:
-        application/json:
-          schema:
-            $ref: "#/components/schemas/LoginRequest"
+          properties:
 
-    TaskBody:
-      required: true
-      content:
-        application/json:
-          schema:
-            $ref: "#/components/schemas/TaskRequest"
+            task:
+              $ref: "#/components/schemas/Task"
 
-  responses:
-    OkResponse:
-      description: OK - Operation completed successfully
-      content:
-        application/json:
-          schema:
-            $ref: "#/components/schemas/SuccessResponse"
-          example:
-            success: true
-            message: Operation successful
+    GetTasksResponse:
+      type: object
 
-    CreatedResponse:
-      description: Created - Resource created successfully
-      content:
-        application/json:
-          schema:
-            $ref: "#/components/schemas/SuccessResponse"
-          example:
-            success: true
-            message: Resource created successfully
+      properties:
 
-    BadRequest:
-      description: Bad Request - Invalid input or missing required fields
-      content:
-        application/json:
-          schema:
-            $ref: "#/components/schemas/SuccessResponse"
-          example:
-            success: false
-            message: Invalid input data
+        code:
+          type: integer
+          example: 200
 
-    Unauthorized:
-      description: Unauthorized - Authentication required or failed
-      content:
-        application/json:
-          schema:
-            $ref: "#/components/schemas/SuccessResponse"
-          example:
-            success: false
-            message: Unauthorized access
+        message:
+          type: string
+          example: Tasks fetched successfully
 
-    NotFound:
-      description: Not Found - Requested resource does not exist
-      content:
-        application/json:
-          schema:
-            $ref: "#/components/schemas/SuccessResponse"
-          example:
-            success: false
-            message: Resource not found
+        data:
+          type: object
 
-    Conflict:
-      description: Conflict - Resource already exists or duplicate entry
-      content:
-        application/json:
-          schema:
-            $ref: "#/components/schemas/SuccessResponse"
-          example:
-            success: false
-            message: Resource already exists
+          properties:
 
-    InternalServerError:
-      description: Internal Server Error - Unexpected server error occurred
-      content:
-        application/json:
-          schema:
-            $ref: "#/components/schemas/SuccessResponse"
-          example:
-            success: false
-            message: Something went wrong
+            page:
+              type: integer
+              example: 1
+
+            limit:
+              type: integer
+              example: 10
+
+            tasks:
+              type: array
+
+              items:
+                $ref: "#/components/schemas/Task"
+
+    UpdateTaskResponse:
+      type: object
+
+      properties:
+
+        code:
+          type: integer
+          example: 200
+
+        message:
+          type: string
+          example: Task updated successfully
+
+        data:
+          type: object
+
+          properties:
+
+            task:
+              $ref: "#/components/schemas/Task"
+
+    DeleteTaskResponse:
+      type: object
+
+      properties:
+
+        code:
+          type: integer
+          example: 200
+
+        message:
+          type: string
+          example: Task deleted successfully
+
+        data:
+          type: object
+
+          properties:
+            taskId:
+              type: integer
+          
+            deletedAt:
+              type: string
+              format: date-time
+              example: "2026-08-11T17:30:00+05:30"
+            
+            title:
+              type: string
+            description:
+              type: string
+            status:
+              type: string
+            priority:
+              type: string
+            duedate:
+              type: string
+            created_at:
+              type: string
+              format: date-time
+              example: 2026-08-11T17:30:00+05:30
+            deleted_at:
+              type: string
+              format: date-time
+              example: 2026-08-11T17:30:00+05:30
+            created_by:
+              type: string
+              format: int
+              example: 2
+            assigined_to:
+              type: string
+              format: int
+              example: 2
+    # =====================================================
+    # GET TASK ERRORS
+    # =====================================================
+
+    GetTasksBadRequestResponse:
+      type: object
+
+      properties:
+
+        code:
+          type: integer
+          example: 400
+
+        message:
+          type: string
+          example: Invalid pagination values
+
+    GetTasksUnauthorizedResponse:
+      type: object
+
+      properties:
+
+        code:
+          type: integer
+          example: 401
+
+        message:
+          type: string
+          example: Invalid or expired token
+
+    GetTasksForbiddenResponse:
+      type: object
+
+      properties:
+
+        code:
+          type: integer
+          example: 403
+
+        message:
+          type: string
+          example: Access denied
+
+    GetTasksInternalServerErrorResponse:
+      type: object
+
+      properties:
+
+        code:
+          type: integer
+          example: 500
+
+        message:
+          type: string
+          example: Internal server error
+
+    # =====================================================
+    # CREATE TASK ERRORS
+    # =====================================================
+
+    CreateTaskBadRequestResponse:
+      type: object
+
+      properties:
+
+        code:
+          type: integer
+          example: 400
+
+        message:
+          type: string
+          example: Invalid request body
+
+    CreateTaskUnauthorizedResponse:
+      type: object
+
+      properties:
+
+        code:
+          type: integer
+          example: 401
+
+        message:
+          type: string
+          example: Invalid or expired token
+
+    CreateTaskForbiddenResponse:
+      type: object
+
+      properties:
+
+        code:
+          type: integer
+          example: 403
+
+        message:
+          type: string
+          example: Only admin can create tasks
+
+    CreateTaskInternalServerErrorResponse:
+      type: object
+
+      properties:
+
+        code:
+          type: integer
+          example: 500
+
+        message:
+          type: string
+          example: Internal server error
+
+    # =====================================================
+    # UPDATE TASK ERRORS
+    # =====================================================
+
+    UpdateTaskBadRequestResponse:
+      type: object
+
+      properties:
+
+        code:
+          type: integer
+          example: 400
+
+        message:
+          type: string
+          example: Invalid request body or task id
+
+    UpdateTaskUnauthorizedResponse:
+      type: object
+
+      properties:
+
+        code:
+          type: integer
+          example: 401
+
+        message:
+          type: string
+          example: Invalid or expired token
+
+    UpdateTaskForbiddenResponse:
+      type: object
+
+      properties:
+
+        code:
+          type: integer
+          example: 403
+
+        message:
+          type: string
+          example: Access denied
+
+    UpdateTaskNotFoundResponse:
+      type: object
+
+      properties:
+
+        code:
+          type: integer
+          example: 404
+
+        message:
+          type: string
+          example: Task not found
+
+    UpdateTaskInternalServerErrorResponse:
+      type: object
+
+      properties:
+
+        code:
+          type: integer
+          example: 500
+
+        message:
+          type: string
+          example: Internal server error
+
+    # =====================================================
+    # DELETE TASK ERRORS
+    # =====================================================
+
+    DeleteTaskBadRequestResponse:
+      type: object
+
+      properties:
+
+        code:
+          type: integer
+          example: 400
+
+        message:
+          type: string
+          example: Invalid task id
+
+    DeleteTaskUnauthorizedResponse:
+      type: object
+
+      properties:
+
+        code:
+          type: integer
+          example: 401
+
+        message:
+          type: string
+          example: Invalid or expired token
+
+    DeleteTaskForbiddenResponse:
+      type: object
+
+      properties:
+
+        code:
+          type: integer
+          example: 403
+
+        message:
+          type: string
+          example: Only admin can delete tasks
+
+    DeleteTaskNotFoundResponse:
+      type: object
+
+      properties:
+
+        code:
+          type: integer
+          example: 404
+
+        message:
+          type: string
+          example: Task not found
+
+    DeleteTaskInternalServerErrorResponse:
+      type: object
+
+      properties:
+
+        code:
+          type: integer
+          example: 500
+
+        message:
+          type: string
+          example: Internal server error

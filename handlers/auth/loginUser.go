@@ -27,6 +27,7 @@ func LoginUser(ctx *gin.Context) {
 			Message: "invalid email or password",
 		}
 		ctx.JSON(401, response)
+		return
 	}
 
 	if success {
