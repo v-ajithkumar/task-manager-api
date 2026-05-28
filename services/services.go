@@ -47,7 +47,7 @@ func UserExits(user *models.User, q *sqlc.Queries, ctx context.Context) (bool, e
 
 func InsertUser(ctx context.Context, q *sqlc.Queries, user *models.User) (sqlc.User, error) {
 
-	//change date type into pgtype.Date to use in the func CreateUser
+	//change date type into pgtype.Date to use in the sqlc func CreateUser
 	t, err := time.Parse("2006-01-02", user.DateOfBirth)
 	if err != nil {
 		return sqlc.User{}, err

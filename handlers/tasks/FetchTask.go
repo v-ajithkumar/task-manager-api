@@ -12,7 +12,7 @@ import (
 func FetchTask(ctx *gin.Context) {
 	userId := ctx.GetInt16("user_id")
 	userRole := ctx.GetString("role")
-	
+
 	p := ctx.DefaultQuery("page", "1")
 	l := ctx.DefaultQuery("limit", "10")
 
