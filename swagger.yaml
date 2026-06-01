@@ -19,13 +19,20 @@ paths:
   # AUTH
   # =====================================================
 
-  /auth/register:
+  /auth/signup:
 
     post:
       summary: Register new user
 
+      description: |
+        Only Admin can register new users.
+        A valid JWT token with Admin role is required.
+
       tags:
         - Auth
+
+      security:
+        - bearerAuth: []
 
       requestBody:
         required: true
@@ -55,6 +62,24 @@ paths:
 
               schema:
                 $ref: "#/components/schemas/RegisterBadRequestResponse"
+
+        "401":
+          description: Invalid or expired token
+
+          content:
+            application/json:
+
+              schema:
+                $ref: "#/components/schemas/RegisterUnauthorizedResponse"
+
+        "403":
+          description: Only admin can register users
+
+          content:
+            application/json:
+
+              schema:
+                $ref: "#/components/schemas/RegisterForbiddenResponse"
 
         "409":
           description: User already exists
@@ -136,11 +161,11 @@ paths:
   /tasks:
 
     get:
-      summary: Fetch tasks with pagination
+      summary: Fetch all tasks with pagination
 
       description: |
         Admin users receive all tasks.
-        Normal users receive only assigned tasks.
+        Normal users receive only their assigned tasks.
 
       tags:
         - Tasks
@@ -222,6 +247,8 @@ paths:
     post:
       summary: Create task
 
+      description: Only Admin can create tasks.
+
       tags:
         - Tasks
 
@@ -286,8 +313,75 @@ paths:
 
   /tasks/{id}:
 
+    get:
+      summary: Fetch task by ID
+
+      description: |
+        Both Admin and User can fetch a task by its ID.
+        Requires a valid JWT token.
+
+      tags:
+        - Tasks
+
+      security:
+        - bearerAuth: []
+
+      parameters:
+        - $ref: "#/components/parameters/TaskId"
+
+      responses:
+
+        "200":
+          description: Task fetched successfully
+
+          content:
+            application/json:
+
+              schema:
+                $ref: "#/components/schemas/GetTaskByIdResponse"
+
+        "400":
+          description: Invalid task id
+
+          content:
+            application/json:
+
+              schema:
+                $ref: "#/components/schemas/GetTaskByIdBadRequestResponse"
+
+        "401":
+          description: Invalid or expired token
+
+          content:
+            application/json:
+
+              schema:
+                $ref: "#/components/schemas/GetTaskByIdUnauthorizedResponse"
+
+        "404":
+          description: Task not found
+
+          content:
+            application/json:
+
+              schema:
+                $ref: "#/components/schemas/GetTaskByIdNotFoundResponse"
+
+        "500":
+          description: Internal server error
+
+          content:
+            application/json:
+
+              schema:
+                $ref: "#/components/schemas/GetTaskByIdInternalServerErrorResponse"
+
     put:
       summary: Update task
+
+      description: |
+        Admin can update all task fields.
+        User can only update status and priority.
 
       tags:
         - Tasks
@@ -365,6 +459,8 @@ paths:
 
     delete:
       summary: Delete task
+
+      description: Only Admin can delete tasks.
 
       tags:
         - Tasks
@@ -618,7 +714,6 @@ components:
           example: User registered successfully
 
         data:
-
           type: object
 
           properties:
@@ -638,6 +733,32 @@ components:
         message:
           type: string
           example: Invalid request body
+
+    RegisterUnauthorizedResponse:
+      type: object
+
+      properties:
+
+        code:
+          type: integer
+          example: 401
+
+        message:
+          type: string
+          example: Invalid or expired token
+
+    RegisterForbiddenResponse:
+      type: object
+
+      properties:
+
+        code:
+          type: integer
+          example: 403
+
+        message:
+          type: string
+          example: Only admin can register users
 
     RegisterConflictResponse:
       type: object
@@ -700,7 +821,6 @@ components:
           example: Login successful
 
         data:
-
           type: object
 
           properties:
@@ -829,6 +949,83 @@ components:
           example: 2026-08-11T17:30:00+05:30
 
     # =====================================================
+    # GET TASK BY ID
+    # =====================================================
+
+    GetTaskByIdResponse:
+      type: object
+
+      properties:
+
+        code:
+          type: integer
+          example: 200
+
+        message:
+          type: string
+          example: Task fetched successfully
+
+        data:
+          type: object
+
+          properties:
+
+            task:
+              $ref: "#/components/schemas/Task"
+
+    GetTaskByIdBadRequestResponse:
+      type: object
+
+      properties:
+
+        code:
+          type: integer
+          example: 400
+
+        message:
+          type: string
+          example: Invalid task id
+
+    GetTaskByIdUnauthorizedResponse:
+      type: object
+
+      properties:
+
+        code:
+          type: integer
+          example: 401
+
+        message:
+          type: string
+          example: Invalid or expired token
+
+    GetTaskByIdNotFoundResponse:
+      type: object
+
+      properties:
+
+        code:
+          type: integer
+          example: 404
+
+        message:
+          type: string
+          example: Task not found
+
+    GetTaskByIdInternalServerErrorResponse:
+      type: object
+
+      properties:
+
+        code:
+          type: integer
+          example: 500
+
+        message:
+          type: string
+          example: Internal server error
+
+    # =====================================================
     # TASK RESPONSES
     # =====================================================
 
@@ -846,7 +1043,6 @@ components:
           example: Task created successfully
 
         data:
-
           type: object
 
           properties:
@@ -924,42 +1120,45 @@ components:
           type: object
 
           properties:
+
             taskId:
               type: integer
-          
+
             deletedAt:
               type: string
               format: date-time
               example: "2026-08-11T17:30:00+05:30"
-            
+
             title:
               type: string
+
             description:
               type: string
+
             status:
               type: string
+
             priority:
               type: string
-            duedate:
+
+            dueDate:
               type: string
-            created_at:
-              type: string
-              format: date-time
-              example: 2026-08-11T17:30:00+05:30
-            deleted_at:
+
+            createdAt:
               type: string
               format: date-time
-              example: 2026-08-11T17:30:00+05:30
-            created_by:
-              type: string
-              format: int
+              example: "2026-08-11T17:30:00+05:30"
+
+            createdBy:
+              type: integer
+              example: 1
+
+            assignedTo:
+              type: integer
               example: 2
-            assigined_to:
-              type: string
-              format: int
-              example: 2
+
     # =====================================================
-    # GET TASK ERRORS
+    # GET TASKS ERRORS
     # =====================================================
 
     GetTasksBadRequestResponse:
