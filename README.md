@@ -155,7 +155,7 @@ Client Request
 ## ⚙️ Local Setup
 
 ### Prerequisites
-- Go 1.21+
+- Go 1.26+ (see `go.mod`)
 - PostgreSQL
 - [SQLC](https://sqlc.dev/) — `go install github.com/sqlc-dev/sqlc/cmd/sqlc@latest`
 - [Air](https://github.com/air-verse/air) — `go install github.com/air-verse/air@latest`
@@ -205,7 +205,7 @@ Server runs at `http://localhost:8080`
 
 ## 🔑 Authentication Flow
 
-1. Register a user via `POST /auth/register`
+1. An admin creates a user via `POST /auth/signup` (requires an admin JWT)
 2. Login via `POST /auth/login` — copy the JWT token from the response
 3. Add the token to the `Authorization` header for all protected routes:
 
@@ -217,9 +217,9 @@ Authorization: Bearer <your_token>
 
 ## 🧪 Example Requests
 
-### Register
+### Sign up (admin only)
 ```json
-POST /auth/register
+POST /auth/signup
 {
   "name": "John Doe",
   "email": "john@gmail.com",
