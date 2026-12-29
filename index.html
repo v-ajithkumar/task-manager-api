@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Task Manager</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <p id="message" role="status"></p>
+
+  <form id="loginForm" class="card narrow">
+    <h1>Task Manager</h1>
+    <label>Email <input name="email" type="email" required></label>
+    <label>Password <input name="password" type="password" required></label>
+    <button>Log in</button>
+  </form>
+
+  <main id="app" hidden>
+    <header>
+      <h1>Tasks</h1>
+      <div>
+        <span id="who"></span>
+        <button id="logout" class="secondary">Log out</button>
+      </div>
+    </header>
+
+    <form id="taskForm" class="card" hidden>
+      <h2 id="formTitle">New task</h2>
+      <label class="admin">Title <input name="title" required></label>
+      <label class="admin">Description <textarea name="description" required></textarea></label>
+      <label>Status
+        <select name="status">
+          <option value="pending">Pending</option>
+          <option value="in_progress">In progress</option>
+          <option value="completed">Completed</option>
+        </select>
+      </label>
+      <label>Priority
+        <select name="priority">
+          <option value="low">Low</option>
+          <option value="medium">Medium</option>
+          <option value="high">High</option>
+        </select>
+      </label>
+      <label class="admin">Due date <input name="dueDate" type="datetime-local" required></label>
+      <label id="assignField" class="admin">Assign to (user ID) <input name="assignedTo" type="number" min="1" required></label>
+      <button>Save</button>
+      <button type="button" id="cancel" class="secondary">Cancel</button>
+    </form>
+
+    <div id="tasks"></div>
+
+    <nav>
+      <button id="prev" class="secondary">Previous</button>
+      <span id="page"></span>
+      <button id="next" class="secondary">Next</button>
+    </nav>
+
+    <details id="userBox" class="card">
+      <summary>Add user</summary>
+      <form id="userForm">
+        <label>Name <input name="name" required></label>
+        <label>Email <input name="email" type="email" required></label>
+        <label>Password <input name="password" type="password" minlength="6" maxlength="72" required></label>
+        <label>Phone <input name="phoneNumber" maxlength="13" required></label>
+        <label>Date of birth <input name="dateOfBirth" type="date" required></label>
+        <label>Team ID <input name="team_id" type="number" min="1" required></label>
+        <label>Role
+          <select name="role"><option value="user">User</option><option value="admin">Admin</option></select>
+        </label>
+        <button>Create user</button>
+      </form>
+    </details>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
